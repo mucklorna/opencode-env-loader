@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2] - 2026-12-22
+
+### Changed
+
+- Supply-chain hardening: CI actions pinned to commit SHAs, CodeQL enabled
+  (default setup), OSSF Scorecard published weekly, tag-protection ruleset for
+  `v*` tags. The GitHub release now carries the npm tarball and
+  `SHASUMS256.txt`. No functional changes to the plugin code.
+
 ## [1.0.1] - 2026-12-22
 
 ### Changed
