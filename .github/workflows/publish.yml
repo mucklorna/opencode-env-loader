@@ -59,7 +59,9 @@ jobs:
 
       - name: Sign the release tarball (keyless OIDC)
         run: |
-          cosign sign-blob --yes --bundle dist/*.tgz.bundle dist/*.tgz
+          for f in dist/*.tgz; do
+            cosign sign-blob --yes --bundle "$f.bundle" "$f"
+          done
           ls dist
 
       - name: Create the GitHub release with artifacts
