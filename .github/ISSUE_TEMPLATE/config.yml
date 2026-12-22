@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: OpenCode documentation
+    url: https://opencode.ai/docs/
+    about: How OpenCode plugins, permissions, and MCP servers work.
+  - name: Questions and discussions
+    url: https://github.com/mucklorna/opencode-env-loader/discussions
+    about: Ask before filing an issue when you are not sure it is a bug.

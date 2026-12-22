@@ -1,0 +1,8 @@
+#:schema ../node_modules/@opencode/plugin/gui-experimental/plugin.schema.json
+id = "env-loader"
+name = "Env Loader"
+version = "1.0.0"
+contract = "1.22"
+entry = "init.ts"
+description = "Show which dotenv variables the env-loader plugin applied to this location"
+capabilities = ["server-rpc"]

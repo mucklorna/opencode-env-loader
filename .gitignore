@@ -1,0 +1,23 @@
+# Node / TypeScript
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Environment files (secrets)
+.env
+.env.*
+!.env.example
+live-test.env
+.opencode/.env
+
+# Local dev deployment and debug artifacts
+plugin/
+debug.jsonl
+
+# OpenCode runtime artifacts
+.opencode/state/
+
+# OS
+Thumbs.db
+.DS_Store

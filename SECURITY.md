@@ -1,0 +1,48 @@
+# Security Policy
+
+## Reporting a vulnerability
+
+Please report suspected vulnerabilities privately at
+<https://github.com/mucklorna/opencode-env-loader/security/advisories/new>.
+Do not open a public issue for anything that looks exploitable.
+
+## Threat model
+
+`opencode-env-loader` reads dotenv files and delivers the values to processes
+that OpenCode starts on the user's behalf:
+
+- The user file `~/.config/opencode/.env` is always read: it lives in the
+  user's own OpenCode config directory and is trusted like the rest of that
+  directory.
+- The project file `<project>/.opencode/.env` is read only after the
+  session's permission rules approve reading it. `read *.env` is `ask` in the
+  default policy, so the user sees the standard prompt; "Allow always" saves
+  the approval for the project. A rejection, an error, or a timeout counts as
+  declined and the file is skipped (fail closed). `project: "never"` disables
+  the file entirely.
+- Extra files from the `files` option are set in `opencode.json(c)` by the
+  user, so they carry the same trust as the configuration itself.
+
+### What the plugin treats as a boundary
+
+- The denylist (`PATH`, `NODE_OPTIONS`, `LD_PRELOAD`, shell startup hooks,
+  `OPENCODE_CONFIG`, …) is best-effort defense-in-depth, not the security
+  boundary. The boundary is project approval: an approved `.env` can still
+  run `!command`, which is arbitrary code execution by design.
+- Diagnostics, the RPC contract, the TUI dialog, and the GUI panel name keys,
+  files, and line numbers — never values. A failed `!command` reports its
+  exit code, signal, or error code; stderr is discarded so a failure cannot
+  echo a secret.
+- Values are kept in the plugin instance's memory. `process.env` of the
+  server is never written, so unrelated server processes (providers, LSP,
+  formatters) do not receive the variables.
+
+### Known scope considerations
+
+- The shared OpenCode server can have several locations open at once. Values
+  load per location, but shell delivery has no per-session scoping hook, so
+  values of one location can reach shells created in another location on the
+  same server. Only mix sensitive project files with locations you control.
+- An approved project can rotate `!command` contents and the next session
+  start re-runs them. Review `.opencode/.env` like you review other project
+  config.

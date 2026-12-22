@@ -1,0 +1,39 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] - 2026-12-22
+
+### Added
+
+- First OpenCode release, ported from `pi-env-loader` 0.1.1.
+- Server part: loads `~/.config/opencode/.env`, extra files from the `files`
+  option, and the project's `.opencode/.env` into the location's plugin state;
+  delivers values to every shell through `shell.create.before`, merges them
+  into local MCP servers' `environment` through `mcp.transform`, and runs
+  `!command` values with an explicit env argument.
+- Project `.env` approval through the session's own permission rules
+  (`read *.env` is `ask` by default); `project: "always" | "never"` options
+  for headless use.
+- Values refresh on every `session.created` and on the `reload` RPC; ownership
+  lives in the plugin instance, and `process.env` is never touched.
+- `env-loader` RPC contract: `status` and `reload` methods (names only, no
+  values) plus an `updated` event.
+- TUI part: the `/env` slash command with a status dialog and warning toasts
+  for problems.
+- GUI part (OpenCode Desktop, experimental): an "Env Loader" side panel and a
+  toggle command, backed by the same RPC.
+
+### Changed
+
+- Delivery no longer mutates a shared environment. In pi the extension wrote
+  `process.env` for the whole process; the OpenCode server is a long-lived,
+  shared service, so values are kept per plugin instance and injected at the
+  point of use instead.
+- Session teardown no longer releases values: sessions share the server, so
+  release happens when the plugin unloads (config reload, location rebuild).
+- Denylist: `PI_CODING_AGENT_DIR`/`PI_CODING_AGENT_SESSION_DIR` replaced by
+  `OPENCODE_CONFIG`/`OPENCODE_CONFIG_DIR`; the process-startup names are kept.

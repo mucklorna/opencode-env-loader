@@ -1,0 +1,15 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // Dev-конфигурация репозитория: локальная загрузка плагина из ./plugin
+  // для интеграционной проверки. Секреты из .env не коммитятся (.gitignore).
+  "plugins": [
+    {
+      "package": "./plugin",
+      "options": {
+        "project": "always",
+        "verbose": true,
+        "files": ["./live-test.env"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+# Contributing
+
+Thanks for considering a contribution to `opencode-env-loader`.
+
+## Prerequisites
+
+- [Bun](https://bun.sh) 1.4 or newer for tests.
+- Node 20+ and TypeScript 5.9+ (via `npm install` in this repository) for
+  typechecking.
+- OpenCode 2.6+ for live verification; the matching `@opencode/plugin` and
+  `@opencode/ui` versions come from `npm install`.
+
+## Setup
+
+```bash
+git clone https://github.com/mucklorna/opencode-env-loader.git
+cd opencode-env-loader
+npm install
+bun test
+npm run typecheck
+npm run typecheck:gui
+```
+
+## Layout
+
+| Path | What |
+|---|---|
+| `src/core.ts` | Pure dotenv parsing, policy, and load logic (no OpenCode imports). |
+| `src/index.ts` | Server part: delivery hooks, MCP transform, session refresh, project approval. |
+| `src/rpc.ts` | The `env-loader` RPC contract shared with clients. |
+| `src/tui.ts` | TUI part: `/env` command and warning toasts. |
+| `gui/` | GUI part (OpenCode Desktop): `plugin.toml`, panel, `gui/tsconfig.json`. |
+| `tests/` | Bun tests: core (ported, pure) and wiring (fake plugin context). |
+| `plugin/` | Local dev deployment: a copy of the sources laid out for `.opencode` loading. Regenerate with `npm run build:local`. |
+
+`plugin/` is generated — edit `src/` and `gui/`, then rebuild the local copy.
+
+## Live verification
+
+The repository ships a dev `opencode.jsonc` that loads `./plugin` with
+`project: "always"`, `verbose: true`, and `files: ["./live-test.env"]`, and a
+git-ignored `.opencode/.env` for the project file. After edits:
+
+```bash
+npm run build:local
+# then reload the OpenCode location, e.g.:
+opencode api post /api/location/reload
+# inspect status through RPC (HTTP body is {"input":{}}):
+opencode api get /api/plugin
+opencode api post "/api/rpc/env-loader/status" --data '{"input":{}}'
+```
+
+TUI and GUI parts cannot be exercised from a headless session; check them in
+the TUI (`/env`) or OpenCode Desktop (the Env Loader panel) manually.
+
+## Guidelines
+
+- Keep `src/core.ts` free of OpenCode imports; the wiring layers own every
+  side effect and every injected dependency stays injectable for tests.
+- Messages and RPC payloads name keys, files, and line numbers — never values.
+- Update `README.md`, `docs/ARCHITECTURE.md`, and `CHANGELOG.md` when
+  behavior, options, or structure change.
+- Run `bun test`, `npm run typecheck`, and `npm run typecheck:gui` before
+  opening a PR.

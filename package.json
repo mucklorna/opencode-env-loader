@@ -1,0 +1,55 @@
+{
+  "name": "opencode-env-loader",
+  "version": "1.0.0",
+  "description": "Load dotenv files into OpenCode sessions. Variables reach the shell tool and local MCP servers, scoped to the plugin.",
+  "type": "module",
+  "license": "MIT",
+  "author": "mucklorna",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mucklorna/opencode-env-loader.git"
+  },
+  "homepage": "https://github.com/mucklorna/opencode-env-loader#readme",
+  "bugs": {
+    "url": "https://github.com/mucklorna/opencode-env-loader/issues"
+  },
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "dotenv",
+    "dotenv-loader",
+    "environment",
+    "environment-variables",
+    "secrets",
+    "mcp",
+    "typescript",
+    "ai-agents"
+  ],
+  "files": [
+    "src",
+    "gui",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./rpc": "./src/rpc.ts",
+    "./tui": "./src/tui.ts",
+    "./gui-experimental": "./gui/plugin.toml"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "typecheck:gui": "tsc --noEmit -p gui",
+    "build:local": "node scripts/build-local.mjs"
+  },
+  "dependencies": {
+    "@opencode/plugin": "^2.6.7"
+  },
+  "devDependencies": {
+    "@opencode/ui": "^2.6.7",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

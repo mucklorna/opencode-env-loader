@@ -1,0 +1,56 @@
+/**
+ * RPC contract of the env-loader plugin: names-only session status, a manual
+ * reload, and an `updated` event so TUI, GUI and other clients can reflect
+ * refreshes live. Values are never sent over the contract.
+ */
+import { Rpc } from "@opencode/plugin/rpc";
+
+/** How the approved project `.env` was resolved for this location. */
+export type ProjectState = "approved" | "declined" | "pending" | "disabled";
+
+/** Current loader status, safe to display: key names and diagnostics only. */
+export type EnvStatus = {
+  readonly applied: readonly string[];
+  readonly skipped: readonly { key: string; reason: "denied" | "existing" }[];
+  readonly problems: readonly string[];
+  readonly filesRead: number;
+  readonly project: ProjectState;
+};
+
+const statusSchema = {
+  type: "object",
+  properties: {
+    applied: { type: "array", items: { type: "string" } },
+    skipped: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          key: { type: "string" },
+          reason: { type: "string", enum: ["denied", "existing"] },
+        },
+        required: ["key", "reason"],
+        additionalProperties: false,
+      },
+    },
+    problems: { type: "array", items: { type: "string" } },
+    filesRead: { type: "number" },
+    project: { type: "string", enum: ["approved", "declined", "pending", "disabled"] },
+  },
+  required: ["applied", "skipped", "problems", "filesRead", "project"],
+  additionalProperties: false,
+} as const;
+
+const emptyInput = { type: "object", additionalProperties: false } as const;
+
+/** RPC methods and events exposed by the server part. */
+export const EnvLoader = Rpc.define({
+  id: "env-loader",
+  methods: {
+    status: { input: emptyInput, output: statusSchema },
+    reload: { input: emptyInput, output: statusSchema },
+  },
+  events: {
+    updated: { schema: statusSchema },
+  },
+});
