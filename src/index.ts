@@ -20,7 +20,7 @@ import {
   resolveOpenCodeDir,
   type LoadResult,
 } from "./core/index.ts";
-import { EnvLoader, type EnvStatus, type ProjectState } from "./rpc.ts";
+import { EnvLoader, type EnvStatus, type Origin, type ProjectState } from "./rpc.ts";
 
 /** The project `.env` trust mode: ask through permissions, always, or never. */
 export type ProjectMode = "ask" | "always" | "never";
@@ -70,6 +70,8 @@ export function normalizeOptions(raw: Record<string, unknown> | undefined): Reso
 interface LoaderState {
   values: Record<string, string>;
   lastResult?: LoadResult;
+  /** Origin label for each index of the last loaded files list. */
+  originLabels: readonly Origin[];
   projectState: ProjectState;
 }
 
@@ -199,6 +201,7 @@ export function defineEnvLoader(deps: EnvLoaderDeps = {}) {
 
       const state: LoaderState = {
         values: {},
+        originLabels: [],
         projectState: options.project === "never" ? "disabled" : (await fileExists(projectFile)) ? "pending" : "missing",
       };
 
@@ -210,9 +213,18 @@ export function defineEnvLoader(deps: EnvLoaderDeps = {}) {
         baseEnv.OPENCODE_ENV_LOADER_VERBOSE === "1" ||
         result.values.OPENCODE_ENV_LOADER_VERBOSE === "1";
 
-      const apply = (result: LoadResult) => {
+      const load = (includeProject: boolean) => {
+        const files = envFilesFor(opencodeDir, extraFiles, directory, includeProject);
+        const labels: readonly Origin[] = files.map((_, index) =>
+          index === 0 ? "user" : includeProject && index === files.length - 1 ? "project" : "extra",
+        );
+        return { result: loadFiles(files), labels };
+      };
+
+      const apply = (result: LoadResult, labels: readonly Origin[]) => {
         state.values = result.values;
         state.lastResult = result;
+        state.originLabels = labels;
         for (const notification of formatReport(result, isVerbose(result))) {
           if (notification.level === "warning") console.warn(notification.message);
           else console.info(notification.message);
@@ -221,13 +233,20 @@ export function defineEnvLoader(deps: EnvLoaderDeps = {}) {
 
       const status = (): EnvStatus => ({
         applied: [...new Set(Object.keys(state.values))].sort(),
+        sources: Object.fromEntries(
+          Object.entries(state.lastResult?.sources ?? {}).map(([key, index]) => [
+            key,
+            state.originLabels[index] ?? "extra",
+          ]),
+        ),
         skipped: state.lastResult?.skipped ?? [],
         problems: state.lastResult?.problems ?? [],
         filesRead: state.lastResult?.filesRead ?? 0,
         project: state.projectState,
       });
 
-      apply(loadFiles(envFilesFor(opencodeDir, extraFiles, directory, false)));
+      const initial = load(false);
+      apply(initial.result, initial.labels);
 
       const controller = new AbortController();
       const getValues = () => state.values;
@@ -249,7 +268,8 @@ export function defineEnvLoader(deps: EnvLoaderDeps = {}) {
       const registration = await ctx.rpc.register(EnvLoader, {
         status: async () => status(),
         reload: async () => {
-          apply(loadFiles(envFilesFor(opencodeDir, extraFiles, directory, state.projectState === "approved")));
+          const { result, labels } = load(state.projectState === "approved");
+          apply(result, labels);
           await syncMcp();
           await registration.events.emit("updated", status());
           return status();
@@ -272,7 +292,8 @@ export function defineEnvLoader(deps: EnvLoaderDeps = {}) {
 
       const onSessionCreated = async (sessionID: string) => {
         const approved = await requestProject(sessionID);
-        apply(loadFiles(envFilesFor(opencodeDir, extraFiles, directory, approved)));
+        const { result, labels } = load(approved);
+        apply(result, labels);
         await syncMcp();
         await registration.events.emit("updated", status());
       };

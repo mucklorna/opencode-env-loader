@@ -480,7 +480,17 @@ describe("loadEnvFiles", () => {
       readFile: () => undefined,
       runCommand: noCommands,
     });
-    expect(result).toEqual({ values: {}, skipped: [], problems: [], filesRead: 0 });
+    expect(result).toEqual({ values: {}, skipped: [], problems: [], filesRead: 0, sources: {} });
+  });
+
+  test("sources names the file index that provided each applied key", () => {
+    const result = loadEnvFiles(["a.env", "b.env"], {
+      baseEnv: {},
+      readFile: (path) => (path === "a.env" ? "ONLY_A=1\nSHARED=a\n" : "SHARED=b\nONLY_B=2\n"),
+      runCommand: noCommands,
+    });
+    expect(result.sources).toEqual({ ONLY_A: 0, SHARED: 1, ONLY_B: 1 });
+    expect(result.values).toEqual({ ONLY_A: "1", SHARED: "b", ONLY_B: "2" });
   });
 
   test("filesRead counts only files that existed", () => {

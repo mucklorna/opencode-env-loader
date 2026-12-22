@@ -6,7 +6,7 @@
 [![npm version](https://img.shields.io/npm/v/@mucklorna/opencode-env-loader)](https://www.npmjs.com/package/@mucklorna/opencode-env-loader)
 [![npm downloads](https://img.shields.io/npm/dw/@mucklorna/opencode-env-loader)](https://www.npmjs.com/package/@mucklorna/opencode-env-loader)
 [![OpenSSF Scorecard](https://api.scorecard.dev/badge/github.com/mucklorna/opencode-env-loader)](https://scorecard.dev/viewer/?uri=github.com%2Fmucklorna%2Fopencode-env-loader)
-[![Tests](https://img.shields.io/badge/tests-75%20passing-brightgreen)](tests)
+[![Tests](https://img.shields.io/badge/tests-77%20passing-brightgreen)](tests)
 [![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](bunfig.toml)
 [![Runtime: Bun >=1.4](https://img.shields.io/badge/runtime-Bun%20%3E%3D1.4-black?logo=bun&logoColor=white)](https://bun.sh)
 [![TypeScript: strict](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](package.json)
@@ -173,8 +173,10 @@ inside a dotenv file — the flag is checked after applying.
 ## RPC and UI
 
 The server part registers the `env-loader` RPC: `status` and `reload`
-methods and an `updated` event. Payloads name keys only, never values.
-Clients can call it over HTTP:
+methods and an `updated` event. Payloads name keys only, never values, and
+every applied key carries its origin — `user` file, `extra` files from
+options, or the approved `project` file; `/env` and the Desktop panel group
+by it. Clients can call it over HTTP:
 
 ```sh
 opencode api post "/api/rpc/env-loader/status" --data '{"input":{}}'

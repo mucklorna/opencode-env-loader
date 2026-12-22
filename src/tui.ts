@@ -66,11 +66,19 @@ export default Plugin.define({
                 });
                 return;
               }
-              const lines = [
-                `Project .env: ${status.project}`,
-                `Applied (${status.applied.length}): ${status.applied.length > 0 ? status.applied.join(", ") : "none"}`,
-                `Files read: ${status.filesRead}`,
+              const byOrigin = (origin: string) =>
+                status.applied.filter((key) => (status.sources[key] ?? "extra") === origin);
+              const groups: [string, string[]][] = [
+                ["User file", byOrigin("user")],
+                ["Extra files", byOrigin("extra")],
+                ["Project file", byOrigin("project")],
               ];
+              const lines = [`Project .env: ${status.project}`];
+              for (const [label, keys] of groups) {
+                if (keys.length > 0) lines.push(`${label} (${keys.length}): ${keys.join(", ")}`);
+              }
+              if (lines.length === 1) lines.push("Applied: none");
+              lines.push(`Files read: ${status.filesRead}`);
               if (status.skipped.length > 0) {
                 lines.push(
                   `Skipped: ${status.skipped

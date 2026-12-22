@@ -19,6 +19,8 @@ export interface LoadResult {
   readonly problems: readonly string[];
   /** Number of files that existed and were actually read. */
   readonly filesRead: number;
+  /** For each applied key, the index of the last file that set it (later file wins). */
+  readonly sources: Readonly<Record<string, number>>;
 }
 
 /**
@@ -64,12 +66,13 @@ export function loadEnvFiles(files: readonly string[], options: LoadOptions = {}
   const values: Record<string, string> = {};
   const skipped: { key: string; reason: "denied" | "existing" }[] = [];
   const problems: string[] = [];
+  const sources: Record<string, number> = {};
   let filesRead = 0;
   // Keys this loader set, so a later file may override them while a value that
   // came from the real environment stays put.
   const ownedKeys = new Set<string>();
 
-  for (const file of files) {
+  for (const [index, file] of files.entries()) {
     const content = readFile(file);
     if (content === undefined) continue;
     filesRead++;
@@ -94,10 +97,11 @@ export function loadEnvFiles(files: readonly string[], options: LoadOptions = {}
 
       values[entry.key] = resolved.value;
       ownedKeys.add(normalizedKey);
+      sources[entry.key] = index;
     }
   }
 
-  return { values, skipped, problems, filesRead };
+  return { values, skipped, problems, filesRead, sources };
 }
 
 /**

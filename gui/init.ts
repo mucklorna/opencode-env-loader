@@ -7,6 +7,7 @@ import ui from "@opencode/ui";
 
 interface EnvStatusView {
   applied: string[];
+  sources?: Record<string, string>;
   skipped: { key: string; reason: string }[];
   problems: string[];
   filesRead: number;
@@ -54,12 +55,26 @@ export default plugin.defineWindow((ctx) => {
           ]);
         }
         const status = state.status;
+        const byOrigin = (origin: string) =>
+          status.applied.filter((key) => (status.sources?.[key] ?? "extra") === origin);
+        const groups: [string, string[]][] = [
+          ["User file", byOrigin("user")],
+          ["Extra files", byOrigin("extra")],
+          ["Project file", byOrigin("project")],
+        ];
         const rows = [
           ui.text(`Project .env: ${status.project}`, { color: "text-weak" }),
           ui.text(`Applied (${status.applied.length})`, { weight: "semibold" }),
-          ui.text(status.applied.length > 0 ? status.applied.join(", ") : "—", { color: "text-weak" }),
-          ui.text(`Files read: ${status.filesRead}`, { color: "text-weak" }),
         ];
+        for (const [label, keys] of groups) {
+          if (keys.length > 0) {
+            rows.push(ui.text(`${label} (${keys.length}): ${keys.join(", ")}`, { color: "text-weak" }));
+          }
+        }
+        if (status.applied.length === 0) {
+          rows.push(ui.text("—", { color: "text-weak" }));
+        }
+        rows.push(ui.text(`Files read: ${status.filesRead}`, { color: "text-weak" }));
         if (status.skipped.length > 0) {
           rows.push(
             ui.text(

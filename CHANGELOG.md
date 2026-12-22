@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `/env` and the Desktop panel group the applied variables by their origin:
+  user file, extra files from options, or the approved project file.
+
+### Changed
+
+- Architectural: the `env-loader` status contract maps every applied key to
+  its origin through `sources` (`user` / `extra` / `project`).
+
 ### Fixed
 
 - Release notes are no longer clobbered by the generator's own stdout: the

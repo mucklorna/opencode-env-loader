@@ -8,9 +8,13 @@ import { Rpc } from "@opencode/plugin/rpc";
 /** How the approved project `.env` was resolved for this location. */
 export type ProjectState = "approved" | "declined" | "pending" | "missing" | "disabled";
 
+/** Which configured file provided an applied key. */
+export type Origin = "user" | "extra" | "project";
+
 /** Current loader status, safe to display: key names and diagnostics only. */
 export type EnvStatus = {
   readonly applied: readonly string[];
+  readonly sources: Readonly<Record<string, Origin>>;
   readonly skipped: readonly { key: string; reason: "denied" | "existing" }[];
   readonly problems: readonly string[];
   readonly filesRead: number;
@@ -21,6 +25,10 @@ const statusSchema = {
   type: "object",
   properties: {
     applied: { type: "array", items: { type: "string" } },
+    sources: {
+      type: "object",
+      additionalProperties: { type: "string", enum: ["user", "extra", "project"] },
+    },
     skipped: {
       type: "array",
       items: {
@@ -37,7 +45,7 @@ const statusSchema = {
     filesRead: { type: "number" },
     project: { type: "string", enum: ["approved", "declined", "pending", "missing", "disabled"] },
   },
-  required: ["applied", "skipped", "problems", "filesRead", "project"],
+  required: ["applied", "sources", "skipped", "problems", "filesRead", "project"],
   additionalProperties: false,
 } as const;
 
