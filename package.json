@@ -8,6 +8,11 @@
   "publishConfig": {
     "access": "public"
   },
+  "overrides": {
+    "tar": "^8.0.0",
+    "minimatch": "^11.0.1",
+    "glob": "^11.0.1"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/mucklorna/opencode-env-loader.git"
