@@ -538,7 +538,11 @@ describe("loadEnvFiles", () => {
     });
     expect("T" in result.values).toBe(false);
     expect(result.problems).toHaveLength(1);
-    expect(result.problems[0]).toContain("exit 3");
+    // Windows runners report a killed child as `signal SIGTERM`; POSIX reports
+    // the exit code. Either way the message must not echo the command, its
+    // stderr, or the secret.
+    expect(result.problems[0]).toMatch(/exit 3|signal [A-Z]+/);
+    expect(result.problems[0]).not.toContain("node");
     expect(result.problems[0]).not.toContain("SECRET");
   });
 });
