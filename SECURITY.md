@@ -46,3 +46,26 @@ that OpenCode starts on the user's behalf:
 - An approved project can rotate `!command` contents and the next session
   start re-runs them. Review `.opencode/.env` like you review other project
   config.
+
+## Verifying release artifacts
+
+Every release since 1.0.4 ships a sigstore bundle (`*.tgz.bundle`) next to
+the tarball and `SHASUMS256.txt`: one file with the signature, the signing
+certificate, and the Rekor transparency-log entry. Releases 1.0.3 and earlier
+shipped separate `.sig` and `.crt` files instead.
+
+Verify a tarball with cosign 3.x (substitute the release you are checking):
+
+```sh
+cosign verify-blob \
+  --bundle mucklorna-opencode-env-loader-1.0.4.tgz.bundle \
+  --certificate-identity-regexp \
+    '^https://github\.com/mucklorna/opencode-env-loader/\.github/workflows/publish\.yml@refs/tags/v1\.0\.4$' \
+  --certificate-oidc-issuer-regexp '^https://token\.actions\.githubusercontent\.com$' \
+  mucklorna-opencode-env-loader-1.0.4.tgz
+```
+
+The identity pins the exact release tag: only the repo's own publish workflow
+running for that tag can have produced the signature. npm publishes the same
+tarball (trusted publishing with provenance), so both copies must match
+`SHASUMS256.txt`.

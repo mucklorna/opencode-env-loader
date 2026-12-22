@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`scripts/release-notes.mjs`) instead of `--generate-notes`; the workflow
   fetches full history so the compare link resolves the previous tag.
 - README documents global installation through `opencode plugin add`.
+- Release signatures are a single sigstore bundle (`*.tgz.bundle`, cosign 3)
+  instead of separate `.sig` and `.crt` files (1.0.3); the publish workflow
+  now survives a re-run of an already-published tag.
 - No functional changes to the plugin code.
 
 ## [1.0.3] - 2026-12-22
