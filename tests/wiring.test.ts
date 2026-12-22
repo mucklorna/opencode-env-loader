@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -42,7 +42,8 @@ function fakeCtx(locationDir: string, options: Record<string, unknown> = {}) {
     mcpTransform?: (editor: McpEditorView) => void;
     mcpReloads: number;
     asserts: AnyRecord[];
-    assertBehavior: "resolve" | "reject";
+    assertBehavior: "resolve" | "reject" | "hang";
+    subscribeBehavior: "stream" | "reject";
     emitted: EnvStatus[];
     queue: AnyRecord[];
     disposed: number;
@@ -50,6 +51,7 @@ function fakeCtx(locationDir: string, options: Record<string, unknown> = {}) {
     mcpReloads: 0,
     asserts: [],
     assertBehavior: "resolve",
+    subscribeBehavior: "stream",
     emitted: [],
     queue: [],
     disposed: 0,
@@ -77,21 +79,25 @@ function fakeCtx(locationDir: string, options: Record<string, unknown> = {}) {
       assert: async (input: AnyRecord) => {
         state.asserts.push(input);
         if (state.assertBehavior === "reject") throw new Error("rejected");
+        if (state.assertBehavior === "hang") await new Promise<never>(() => {});
       },
     },
     event: {
-      subscribe: (opts: { signal: AbortSignal }) => ({
-        async *[Symbol.asyncIterator]() {
-          while (!opts.signal.aborted) {
-            const next = state.queue.shift();
-            if (next) {
-              yield next;
-              continue;
+      subscribe: async (opts: { signal: AbortSignal }) => {
+        if (state.subscribeBehavior === "reject") throw new Error("stream failed");
+        return {
+          async *[Symbol.asyncIterator]() {
+            while (!opts.signal.aborted) {
+              const next = state.queue.shift();
+              if (next) {
+                yield next;
+                continue;
+              }
+              await new Promise((resolve) => setTimeout(resolve, 5));
             }
-            await new Promise((resolve) => setTimeout(resolve, 5));
-          }
-        },
-      }),
+          },
+        };
+      },
     },
     rpc: {
       register: async (_definition: unknown, impl: unknown) => {
@@ -357,5 +363,101 @@ describe("env-loader wiring", () => {
     await cleanupFn();
     expect(state.disposed).toBe(1);
     cleanup();
+  });
+
+  test("relative files option paths resolve from the project directory", async () => {
+    const { configDir, projectDir, cleanup } = tempWorkspace();
+    writeFileSync(join(projectDir, "extra.env"), "EXTRA_KEY=1\n");
+    const { ctx, state } = fakeCtx(projectDir, { project: "never", files: ["./extra.env"] });
+    const plugin = defineEnvLoader({ opencodeDir: configDir, baseEnv: {}, runCommand: noCommands });
+    const cleanupFn = await plugin.setup(ctx);
+    try {
+      const event = { env: {} as Record<string, string | undefined> };
+      state.shellHook!(event);
+      expect(event.env).toEqual({ EXTRA_KEY: "1" });
+    } finally {
+      await cleanupFn();
+      cleanup();
+    }
+  });
+
+  test("verbose logging reports the summary and problems surface as warnings", async () => {
+    const { configDir, projectDir, cleanup } = tempWorkspace();
+    writeFileSync(join(configDir, ".env"), "A=1\nnot a pair\n");
+    const info = spyOn(console, "info");
+    const warn = spyOn(console, "warn");
+    const { ctx, state } = fakeCtx(projectDir, { project: "never", verbose: true });
+    const plugin = defineEnvLoader({ opencodeDir: configDir, baseEnv: {}, runCommand: noCommands });
+    const cleanupFn = await plugin.setup(ctx);
+    try {
+      const messages = info.mock.calls.map(([message]) => message);
+      expect(messages.some((message) => message.includes("applied 1 key(s)"))).toBe(true);
+      expect(
+        warn.mock.calls.some(([message]) => message.includes("not a KEY=VALUE pair")),
+      ).toBe(true);
+    } finally {
+      info.mockRestore();
+      warn.mockRestore();
+      await cleanupFn();
+      cleanup();
+    }
+  });
+
+  test("the reload RPC re-reads the files and returns fresh status", async () => {
+    const { configDir, projectDir, cleanup } = tempWorkspace();
+    const userFile = join(configDir, ".env");
+    writeFileSync(userFile, "A=1\n");
+    const { ctx, state } = fakeCtx(projectDir, { project: "never" });
+    const plugin = defineEnvLoader({ opencodeDir: configDir, baseEnv: {}, runCommand: noCommands });
+    const cleanupFn = await plugin.setup(ctx);
+    try {
+      writeFileSync(userFile, "A=2\nB=3\n");
+      const reported = await state.rpcImpl.reload();
+      expect(reported.applied).toEqual(["A", "B"]);
+      const event = { env: {} as Record<string, string | undefined> };
+      state.shellHook!(event);
+      expect(event.env).toEqual({ A: "2", B: "3" });
+    } finally {
+      await cleanupFn();
+      cleanup();
+    }
+  });
+
+  test("the project approval times out and fails closed", async () => {
+    const { configDir, projectDir, cleanup } = tempWorkspace();
+    writeFileSync(join(configDir, ".env"), "USER_KEY=u\n");
+    mkdirSync(join(projectDir, ".opencode"), { recursive: true });
+    writeFileSync(join(projectDir, ".opencode", ".env"), "PROJECT_KEY=p\n");
+    const { ctx, state } = fakeCtx(projectDir, { project: "ask", approvalTimeout: 25 });
+    state.assertBehavior = "hang";
+    const plugin = defineEnvLoader({ opencodeDir: configDir, baseEnv: {}, runCommand: noCommands });
+    const cleanupFn = await plugin.setup(ctx);
+    try {
+      state.queue.push({ type: "session.created", data: { sessionID: "ses_1" } });
+      await waitFor(() => state.emitted.length > 0);
+      expect(state.emitted.at(-1)).toMatchObject({ project: "declined", filesRead: 1 });
+      expect(state.asserts).toHaveLength(1);
+    } finally {
+      await cleanupFn();
+      cleanup();
+    }
+  });
+
+  test("a failed session watch logs a warning instead of crashing setup", async () => {
+    const { configDir, projectDir, cleanup } = tempWorkspace();
+    const warn = spyOn(console, "warn");
+    const { ctx, state } = fakeCtx(projectDir, { project: "never" });
+    state.subscribeBehavior = "reject";
+    const plugin = defineEnvLoader({ opencodeDir: configDir, baseEnv: {}, runCommand: noCommands });
+    const cleanupFn = await plugin.setup(ctx);
+    try {
+      await waitFor(() =>
+        warn.mock.calls.some(([message]) => String(message).includes("session watch failed")),
+      );
+    } finally {
+      warn.mockRestore();
+      await cleanupFn();
+      cleanup();
+    }
   });
 });

@@ -143,11 +143,12 @@ function createProjectGate(
       state.projectState = "approved";
       return true;
     }
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       await Promise.race([
         assert({ sessionID, action: "read", resources: [projectFile], save: [projectFile] }),
         new Promise<never>((_, reject) => {
-          setTimeout(() => reject(new Error("approval timed out")), options.approvalTimeout);
+          timer = setTimeout(() => reject(new Error("approval timed out")), options.approvalTimeout);
         }),
       ]);
       state.projectState = "approved";
@@ -156,6 +157,8 @@ function createProjectGate(
       state.projectState = "declined";
       console.warn(`env-loader: ${projectFile} was not approved, project variables are not applied`);
       return false;
+    } finally {
+      clearTimeout(timer);
     }
   };
 }

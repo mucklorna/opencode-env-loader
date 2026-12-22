@@ -40,6 +40,7 @@
   },
   "scripts": {
     "test": "bun test",
+    "test:coverage": "bun test --coverage",
     "typecheck": "tsc --noEmit",
     "typecheck:gui": "tsc --noEmit -p gui",
     "build:local": "node scripts/build-local.mjs"

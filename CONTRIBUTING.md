@@ -60,5 +60,6 @@ the TUI (`/env`) or OpenCode Desktop (the Env Loader panel) manually.
 - Messages and RPC payloads name keys, files, and line numbers — never values.
 - Update `README.md`, `docs/ARCHITECTURE.md`, and `CHANGELOG.md` when
   behavior, options, or structure change.
-- Run `bun test`, `npm run typecheck`, and `npm run typecheck:gui` before
-  opening a PR.
+- Run `bun test` (or `bun run test:coverage` — the run fails below the 99%
+  threshold from `bunfig.toml`), `npm run typecheck`, and
+  `npm run typecheck:gui` before opening a PR.

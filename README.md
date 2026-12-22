@@ -5,7 +5,8 @@
 [![OpenCode plugin](https://img.shields.io/badge/opencode-plugin-blue)](https://opencode.ai/docs/plugins/)
 [![npm version](https://img.shields.io/npm/v/opencode-env-loader)](https://www.npmjs.com/package/opencode-env-loader)
 [![npm downloads](https://img.shields.io/npm/dw/opencode-env-loader)](https://www.npmjs.com/package/opencode-env-loader)
-[![Tests](https://img.shields.io/badge/tests-68%20passing-brightgreen)](tests)
+[![Tests](https://img.shields.io/badge/tests-73%20passing-brightgreen)](tests)
+[![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](bunfig.toml)
 [![Runtime: Bun >=1.4](https://img.shields.io/badge/runtime-Bun%20%3E%3D1.4-black?logo=bun&logoColor=white)](https://bun.sh)
 [![TypeScript: strict](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](package.json)
 [![Platforms](https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-blue)](https://github.com/mucklorna/opencode-env-loader/actions/workflows/ci.yml)
@@ -214,6 +215,7 @@ git clone https://github.com/mucklorna/opencode-env-loader.git
 cd opencode-env-loader
 npm install
 bun test
+bun run test:coverage
 npm run typecheck
 npm run typecheck:gui
 ```
@@ -229,8 +231,11 @@ npm run typecheck:gui
 
 `tests/core.test.ts` covers the pure core with injected dependencies;
 `tests/wiring.test.ts` drives the server part with a fake plugin context and
-temporary files, including the option validation. Live verification against a
-running OpenCode is scripted in [CONTRIBUTING.md](CONTRIBUTING.md). See
+temporary files, including the option validation. Coverage is measured with
+`bun run test:coverage` at 100% functions and lines; `bunfig.toml` fails the
+run below 99% so new branches must come with tests. Live verification against a
+running OpenCode is scripted in
+[CONTRIBUTING.md](CONTRIBUTING.md). See
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the module map, the verified
 delivery model, and design decisions.
 

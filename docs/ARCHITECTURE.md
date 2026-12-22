@@ -118,8 +118,12 @@ intentional simplifications; see README limitations.
   parsing, expansion, precedence, denylist, `!command` env, default adapters.
 - `tests/wiring.test.ts` drives the server part with a fake plugin context
   (hook registration, shell injection, MCP merge with explicit-config
-  precedence, project approval modes, refresh, names-only status, cleanup)
-  against real temporary files.
+  precedence, project approval modes including the timeout, refresh, the
+  reload RPC, logging, names-only status, cleanup) against real temporary
+  files.
+- `bun run test:coverage` reports 100% functions and lines over `src/` (test
+  files are excluded via `bunfig.toml`, which also fails the run below a 99%
+  threshold so new branches must come with tests).
 - `npm run typecheck` checks `src/` against `@opencode/plugin` 2.6 types;
   `npm run typecheck:gui` checks the GUI half against
   `@opencode/plugin/gui-experimental` types.

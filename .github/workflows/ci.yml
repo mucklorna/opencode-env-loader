@@ -18,7 +18,7 @@ jobs:
         with:
           bun-version: latest
       - run: bun install
-      - run: bun test
+      - run: bun test --coverage
       - run: bun run typecheck
       - run: bun run typecheck:gui
       - run: bun run build:local
