@@ -37,9 +37,25 @@ npm run typecheck:gui
 
 ## Live verification
 
-The repository ships a dev `opencode.jsonc` that loads `./plugin` with
-`project: "always"`, `verbose: true`, and `files: ["./live-test.env"]`, and a
-git-ignored `.opencode/.env` for the project file. After edits:
+The repository does not track the dev-machine OpenCode config. Create a local
+`opencode.jsonc` in the repository root (gitignored), after
+`npm run build:local`:
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": [
+    {
+      "package": "./plugin",
+      "options": { "project": "always", "verbose": true, "files": ["./live-test.env"] }
+    }
+  ]
+}
+```
+
+It loads the local plugin deployment with `project: "always"`, `verbose: true`,
+and a git-ignored `live-test.env`, plus a git-ignored `.opencode/.env` for the
+project file. After edits:
 
 ```bash
 npm run build:local
