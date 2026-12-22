@@ -57,14 +57,29 @@ jobs:
       - name: Show the published files
         run: npm pack --dry-run
 
-      - run: npm publish --access public
+      - name: Publish to npm
+        # Re-running the workflow for an already-published tag must still
+        # reach signing and the release: continue only when npm confirms
+        # that this exact version is already up.
+        run: |
+          PKG=$(node -p "require('./package.json').name")
+          if npm publish --access public; then
+            :
+          elif [ "$(npm view "$PKG@${TAG#v}" version 2>/dev/null)" = "${TAG#v}" ]; then
+            echo "the version ${TAG#v} is already on npm; continuing with signing and the release"
+          else
+            exit 1
+          fi
         env:
+          TAG: ${{ github.ref_name }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Sign the release tarball (keyless OIDC)
+        # cosign 3 signs into a single bundle (--bundle): signature,
+        # certificate, and the transparency-log entry in one file.
         run: |
           for f in dist/*.tgz; do
-            cosign sign-blob --yes --output-signature "$f.sig" --output-certificate "$f.crt" "$f"
+            cosign sign-blob --yes --bundle "$f.bundle" "$f"
           done
           ls dist
 
