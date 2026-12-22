@@ -41,6 +41,7 @@ jobs:
 
       - name: Pack the release artifacts
         run: |
+          mkdir dist
           npm pack --pack-destination dist
           (cd dist && sha256sum *.tgz > SHASUMS256.txt)
           ls dist
