@@ -75,8 +75,8 @@ the TUI (`/env`) or OpenCode Desktop (the Env Loader panel) manually.
   side effect and every injected dependency stays injectable for tests.
 - Messages and RPC payloads name keys, files, and line numbers — never values.
 - When a commit was written with OpenCode, credit it as a co-author: append
-  `Co-authored-by: OpenCode <208539476+opencode-ai@users.noreply.github.com>`
-  as the last trailer of the commit message.
+  `Co-authored-by: OpenCode <noreply@opencode.ai>` as the last trailer of
+  the commit message.
 - Update `README.md`, `docs/ARCHITECTURE.md`, and `CHANGELOG.md` when
   behavior, options, or structure change.
 - Run `bun test` (or `bun run test:coverage` — the run fails below the 99%
