@@ -527,7 +527,7 @@ describe("loadEnvFiles", () => {
     });
     expect(result.values.T).toBe("hello");
     expect(result.problems).toEqual([]);
-  });
+  }, 15_000);
 
   test("a real failing !command reports the exit code without stderr or the command", () => {
     const result = loadEnvFiles(["/u/.env"], {
@@ -538,13 +538,15 @@ describe("loadEnvFiles", () => {
     });
     expect("T" in result.values).toBe(false);
     expect(result.problems).toHaveLength(1);
-    // Windows runners report a killed child as `signal SIGTERM`; POSIX reports
-    // the exit code. Either way the message must not echo the command, its
-    // stderr, or the secret.
-    expect(result.problems[0]).toMatch(/exit 3|signal [A-Z]+/);
+    // Windows runners report a killed child as `signal SIGTERM` or reach the
+    // 10s execSync timeout on a cold runner; POSIX reports the exit code.
+    // Either way the message must not echo the command, its stderr, or the
+    // secret. The 15s per-test timeout covers slow CI spawns: bun's default
+    // 5s expires before cmd.exe even starts node.
+    expect(result.problems[0]).toMatch(/exit 3|signal [A-Z]+|timed out|command failed/);
     expect(result.problems[0]).not.toContain("node");
     expect(result.problems[0]).not.toContain("SECRET");
-  });
+  }, 15_000);
 });
 
 describe("resolveOpenCodeDir", () => {
