@@ -5,6 +5,7 @@ name: Scorecard supply-chain security
 on:
   # For Branch-Protection check: only push to the default branch is enough.
   branch_protection_rule:
+  workflow_dispatch:
   schedule:
     # Weekly, Saturday morning UTC.
     - cron: "40 5 * * 6"
