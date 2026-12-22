@@ -41,6 +41,16 @@ config transform, and an explicit env for `!command` values.
 
 Requires OpenCode 2.6 or newer.
 
+Globally, for every project — the command registers the package in the global
+config (`~/.config/opencode/opencode.json(c)`):
+
+```sh
+opencode plugin add @mucklorna/opencode-env-loader
+```
+
+Check, update, and remove global installs with `opencode plugin check`,
+`opencode plugin update`, and `opencode plugin remove`.
+
 From npm, in `opencode.json(c)`:
 
 ```jsonc
