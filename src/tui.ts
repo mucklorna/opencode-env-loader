@@ -8,6 +8,28 @@ import { EnvLoader, type EnvStatus } from "./rpc.ts";
 
 const MAX_TOAST_PROBLEMS = 2;
 
+/**
+ * RPC clients reject with plain failure objects ({ _tag, type, message }),
+ * not Error instances; render every shape without losing the reason.
+ */
+function describeError(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  if (error && typeof error === "object") {
+    const failure = error as { _tag?: unknown; type?: unknown; message?: unknown };
+    const parts: string[] = [];
+    if (typeof failure.type === "string") parts.push(failure.type);
+    else if (typeof failure._tag === "string") parts.push(failure._tag);
+    if (typeof failure.message === "string") parts.push(failure.message);
+    if (parts.length > 0) return parts.join(": ");
+    try {
+      return JSON.stringify(error);
+    } catch {
+      return "[unserializable error]";
+    }
+  }
+  return String(error);
+}
+
 /** The TUI part definition: `/env` status command and warning toasts. */
 export default Plugin.define({
   id: "env-loader.tui",
@@ -61,7 +83,7 @@ export default Plugin.define({
             } catch (error) {
               await context.ui.dialog.alert({
                 title: "Env loader",
-                message: `Status unavailable: ${error instanceof Error ? error.message : String(error)}`,
+                message: `Status unavailable: ${describeError(error)}`,
               });
             }
           },
