@@ -1,10 +1,10 @@
-# opencode-env-loader
+# @mucklorna/opencode-env-loader
 
 [![CI](https://github.com/mucklorna/opencode-env-loader/actions/workflows/ci.yml/badge.svg)](https://github.com/mucklorna/opencode-env-loader/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![OpenCode plugin](https://img.shields.io/badge/opencode-plugin-blue)](https://opencode.ai/docs/plugins/)
-[![npm version](https://img.shields.io/npm/v/opencode-env-loader)](https://www.npmjs.com/package/opencode-env-loader)
-[![npm downloads](https://img.shields.io/npm/dw/opencode-env-loader)](https://www.npmjs.com/package/opencode-env-loader)
+[![npm version](https://img.shields.io/npm/v/@mucklorna/opencode-env-loader)](https://www.npmjs.com/package/@mucklorna/opencode-env-loader)
+[![npm downloads](https://img.shields.io/npm/dw/@mucklorna/opencode-env-loader)](https://www.npmjs.com/package/@mucklorna/opencode-env-loader)
 [![Tests](https://img.shields.io/badge/tests-73%20passing-brightgreen)](tests)
 [![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](bunfig.toml)
 [![Runtime: Bun >=1.4](https://img.shields.io/badge/runtime-Bun%20%3E%3D1.4-black?logo=bun&logoColor=white)](https://bun.sh)
@@ -45,7 +45,7 @@ From npm, in `opencode.json(c)`:
 ```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugins": ["opencode-env-loader"]
+  "plugins": ["@mucklorna/opencode-env-loader"]
 }
 ```
 
@@ -134,7 +134,7 @@ location rebuild), everything it kept is dropped.
 {
   "plugins": [
     {
-      "package": "opencode-env-loader",
+      "package": "@mucklorna/opencode-env-loader",
       "options": {
         "project": "ask",
         "verbose": false,
