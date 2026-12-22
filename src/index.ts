@@ -21,6 +21,7 @@ import {
 } from "./core/index.ts";
 import { EnvLoader, type EnvStatus, type ProjectState } from "./rpc.ts";
 
+/** The project `.env` trust mode: ask through permissions, always, or never. */
 export type ProjectMode = "ask" | "always" | "never";
 
 /** Normalized plugin options from the `opencode.json(c)` entry. */
@@ -278,4 +279,5 @@ export function defineEnvLoader(deps: EnvLoaderDeps = {}) {
   });
 }
 
+/** The plugin definition with real dependencies: ready for OpenCode's plugin loader. */
 export default defineEnvLoader();

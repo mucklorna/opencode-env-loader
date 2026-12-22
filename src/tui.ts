@@ -8,6 +8,7 @@ import { EnvLoader, type EnvStatus } from "./rpc.ts";
 
 const MAX_TOAST_PROBLEMS = 2;
 
+/** The TUI part definition: `/env` status command and warning toasts. */
 export default Plugin.define({
   id: "env-loader.tui",
   async setup(context) {
