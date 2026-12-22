@@ -85,7 +85,7 @@ jobs:
 
       - name: Create the GitHub release with artifacts
         run: |
-          node scripts/release-notes.mjs > release-notes.md
+          node scripts/release-notes.mjs
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release edit "$TAG" --notes-file release-notes.md --repo "$GITHUB_REPOSITORY"
             gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
