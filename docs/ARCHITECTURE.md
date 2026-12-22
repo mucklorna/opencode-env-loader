@@ -55,6 +55,9 @@ The spike against OpenCode 2.6.7 established:
    `!command`), then resolve the project file:
    - `project: "always"` — load it;
    - `project: "never"` — skip it;
+   - a missing file — report `missing` in the status and never prompt (the
+     existence check runs per session, so a file created after startup is
+     picked up on the next one);
    - default `ask` — `ctx.permission.assert({ action: "read", resources: [projectFile], save: [projectFile] })`,
      which runs the session's permission rules (`read *.env` is `ask` by
      default) and shows the standard prompt. Rejection, error, or the

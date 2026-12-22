@@ -268,6 +268,50 @@ describe("env-loader wiring", () => {
     }
   });
 
+  test("a missing project file is reported as missing and never prompts", async () => {
+    const { configDir, projectDir, cleanup } = tempWorkspace();
+    writeFileSync(join(configDir, ".env"), "USER_KEY=u\n");
+    const { ctx, state } = fakeCtx(projectDir, { project: "ask" });
+    const plugin = defineEnvLoader({ opencodeDir: configDir, baseEnv: {}, runCommand: noCommands });
+    const cleanupFn = await plugin.setup(ctx);
+    try {
+      expect((await state.rpcImpl.status()).project).toBe("missing");
+      state.queue.push({ type: "session.created", data: { sessionID: "ses_1" } });
+      await waitFor(() => state.emitted.length > 0);
+      expect(state.asserts).toHaveLength(0);
+      expect(state.emitted.at(-1)).toMatchObject({ project: "missing", filesRead: 1 });
+      expect(state.emitted.at(-1)!.applied).toEqual(["USER_KEY"]);
+    } finally {
+      await cleanupFn();
+      cleanup();
+    }
+  });
+
+  test("a project file created after startup is prompted on the next session", async () => {
+    const { configDir, projectDir, cleanup } = tempWorkspace();
+    writeFileSync(join(configDir, ".env"), "USER_KEY=u\n");
+    const { ctx, state } = fakeCtx(projectDir, { project: "ask" });
+    const plugin = defineEnvLoader({ opencodeDir: configDir, baseEnv: {}, runCommand: noCommands });
+    const cleanupFn = await plugin.setup(ctx);
+    try {
+      state.queue.push({ type: "session.created", data: { sessionID: "ses_1" } });
+      await waitFor(() => state.emitted.length > 0);
+      expect(state.asserts).toHaveLength(0);
+      expect(state.emitted.at(-1)).toMatchObject({ project: "missing" });
+
+      mkdirSync(join(projectDir, ".opencode"), { recursive: true });
+      writeFileSync(join(projectDir, ".opencode", ".env"), "PROJECT_KEY=p\n");
+      state.queue.push({ type: "session.created", data: { sessionID: "ses_2" } });
+      await waitFor(() => state.emitted.length > 1);
+      expect(state.asserts).toHaveLength(1);
+      expect(state.emitted.at(-1)).toMatchObject({ project: "approved", filesRead: 2 });
+      expect(state.emitted.at(-1)!.applied).toContain("PROJECT_KEY");
+    } finally {
+      await cleanupFn();
+      cleanup();
+    }
+  });
+
   test("a rejected project read is declined and fails closed", async () => {
     const { configDir, projectDir, cleanup } = tempWorkspace();
     writeFileSync(join(configDir, ".env"), "USER_KEY=u\n");

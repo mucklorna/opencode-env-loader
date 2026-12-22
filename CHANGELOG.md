@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Architectural: the project gate checks for `<project>/.opencode/.env`
+  before prompting — a project without the file never sees a permission
+  prompt, and the `env-loader` status contract gains a `missing` project
+  state alongside `approved`, `declined`, `pending`, and `disabled`. The
+  check runs per session, so a file created after startup is picked up.
+
 ## [1.0.4] - 2026-12-23
 
 ### Changed

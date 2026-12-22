@@ -10,6 +10,7 @@
  * session's permission rules approve reading it.
  */
 import { Plugin } from "@opencode/plugin";
+import { stat } from "node:fs/promises";
 import { isAbsolute, join, resolve } from "node:path";
 import {
   envFilesFor,
@@ -40,6 +41,8 @@ export interface EnvLoaderDeps {
   readonly baseEnv?: Record<string, string | undefined>;
   /** Returns a file's content, or `undefined` when it does not exist. */
   readonly readFile?: (path: string) => string | undefined;
+  /** Whether a file exists; defaults to a `stat` probe. */
+  readonly exists?: (path: string) => Promise<boolean>;
   /** Runs a `!command` value and returns its stdout. */
   readonly runCommand?: (command: string, env: Record<string, string>) => string;
 }
@@ -124,7 +127,8 @@ function createMcpMerger(getValues: () => Record<string, string>) {
  * `read *.env` is `ask` by default, so the user gets the standard prompt and
  * "Allow always" persists the approval for the project. A rejection, an
  * error, or a timeout (headless runs with nobody to ask) counts as declined
- * and fails closed.
+ * and fails closed. A missing file is never prompted for: nothing is there
+ * to trust, and the status reports `missing` instead.
  */
 function createProjectGate(
   assert: (input: {
@@ -133,6 +137,7 @@ function createProjectGate(
     resources: string[];
     save: string[];
   }) => Promise<void>,
+  exists: (path: string) => Promise<boolean>,
   options: ResolvedOptions,
   projectFile: string,
   state: LoaderState,
@@ -140,6 +145,10 @@ function createProjectGate(
   return async (sessionID) => {
     if (state.projectState === "approved") return true;
     if (options.project === "never") return false;
+    if (!(await exists(projectFile))) {
+      state.projectState = "missing";
+      return false;
+    }
     if (options.project === "always") {
       state.projectState = "approved";
       return true;
@@ -174,13 +183,23 @@ export function defineEnvLoader(deps: EnvLoaderDeps = {}) {
       const opencodeDir = deps.opencodeDir ?? resolveOpenCodeDir(deps.baseEnv);
       const baseEnv = deps.baseEnv ?? process.env;
       const projectFile = join(directory, ".opencode", ".env");
+      const fileExists =
+        deps.exists ??
+        (async (path: string) => {
+          try {
+            await stat(path);
+            return true;
+          } catch {
+            return false;
+          }
+        });
       const extraFiles = options.files.map((file) =>
         isAbsolute(file) ? file : resolve(directory, file),
       );
 
       const state: LoaderState = {
         values: {},
-        projectState: options.project === "never" ? "disabled" : "pending",
+        projectState: options.project === "never" ? "disabled" : (await fileExists(projectFile)) ? "pending" : "missing",
       };
 
       const loadFiles = (files: readonly string[]) =>
@@ -245,6 +264,7 @@ export function defineEnvLoader(deps: EnvLoaderDeps = {}) {
             resources: input.resources,
             save: input.save,
           }),
+        fileExists,
         options,
         projectFile,
         state,

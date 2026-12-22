@@ -6,7 +6,7 @@
 [![npm version](https://img.shields.io/npm/v/@mucklorna/opencode-env-loader)](https://www.npmjs.com/package/@mucklorna/opencode-env-loader)
 [![npm downloads](https://img.shields.io/npm/dw/@mucklorna/opencode-env-loader)](https://www.npmjs.com/package/@mucklorna/opencode-env-loader)
 [![OpenSSF Scorecard](https://api.scorecard.dev/badge/github.com/mucklorna/opencode-env-loader)](https://scorecard.dev/viewer/?uri=github.com%2Fmucklorna%2Fopencode-env-loader)
-[![Tests](https://img.shields.io/badge/tests-73%20passing-brightgreen)](tests)
+[![Tests](https://img.shields.io/badge/tests-75%20passing-brightgreen)](tests)
 [![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](bunfig.toml)
 [![Runtime: Bun >=1.4](https://img.shields.io/badge/runtime-Bun%20%3E%3D1.4-black?logo=bun&logoColor=white)](https://bun.sh)
 [![TypeScript: strict](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](package.json)
@@ -82,7 +82,7 @@ Local checkout without publishing:
 |---|---|
 | `~/.config/opencode/.env` | always (`$XDG_CONFIG_HOME` is honored) |
 | `files` option paths | always, after the user file |
-| `<project>/.opencode/.env` | after the session's permission rules approve reading it |
+| `<project>/.opencode/.env` | after the session's permission rules approve reading it; a missing file is never prompted for and reports as `missing` |
 
 Extra files and the project path can be overridden through plugin options
 (see [Options](#options)). The project file rides OpenCode's own permission

@@ -6,7 +6,7 @@
 import { Rpc } from "@opencode/plugin/rpc";
 
 /** How the approved project `.env` was resolved for this location. */
-export type ProjectState = "approved" | "declined" | "pending" | "disabled";
+export type ProjectState = "approved" | "declined" | "pending" | "missing" | "disabled";
 
 /** Current loader status, safe to display: key names and diagnostics only. */
 export type EnvStatus = {
@@ -35,7 +35,7 @@ const statusSchema = {
     },
     problems: { type: "array", items: { type: "string" } },
     filesRead: { type: "number" },
-    project: { type: "string", enum: ["approved", "declined", "pending", "disabled"] },
+    project: { type: "string", enum: ["approved", "declined", "pending", "missing", "disabled"] },
   },
   required: ["applied", "skipped", "problems", "filesRead", "project"],
   additionalProperties: false,
