@@ -19,19 +19,23 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    environment: npm-publish
     permissions:
       contents: write
       id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           # Full history and tags: the release notes script links to the
           # previous tag through git describe.
           fetch-depth: 0
+          persist-credentials: false
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: latest
+          no-cache: true
       - run: bun install
       - run: bun test --coverage
       - run: bun run typecheck
@@ -55,7 +59,7 @@ jobs:
         run: |
           mkdir dist
           npm pack --pack-destination dist
-          (cd dist && sha256sum *.tgz > SHASUMS256.txt)
+          (cd dist && sha256sum ./*.tgz > SHASUMS256.txt)
           ls dist
 
       - name: Show the published files
@@ -86,6 +90,11 @@ jobs:
             cosign sign-blob --yes --bundle "$f.bundle" "$f"
           done
           ls dist
+
+      - name: Attest the release tarball (GitHub build provenance)
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/*.tgz
 
       - name: Create the GitHub release with artifacts
         run: |

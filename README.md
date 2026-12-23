@@ -5,8 +5,7 @@
 [![OpenCode plugin](https://img.shields.io/badge/opencode-plugin-blue)](https://opencode.ai/docs/plugins/)
 [![npm version](https://img.shields.io/npm/v/@mucklorna/opencode-env-loader)](https://www.npmjs.com/package/@mucklorna/opencode-env-loader)
 [![npm downloads](https://img.shields.io/npm/dw/@mucklorna/opencode-env-loader)](https://www.npmjs.com/package/@mucklorna/opencode-env-loader)
-[![OpenSSF Scorecard](https://api.scorecard.dev/badge/github.com/mucklorna/opencode-env-loader)](https://scorecard.dev/viewer/?uri=github.com%2Fmucklorna%2Fopencode-env-loader)
-[![Tests](https://img.shields.io/badge/tests-90%20passing-brightgreen)](tests)
+[![Tests](https://img.shields.io/badge/tests-93%20passing-brightgreen)](tests)
 [![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](bunfig.toml)
 [![Runtime: Bun >=1.4](https://img.shields.io/badge/runtime-Bun%20%3E%3D1.4-black?logo=bun&logoColor=white)](https://bun.sh)
 [![TypeScript: strict](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](package.json)
@@ -309,9 +308,10 @@ Problems: none
   and the final origin.
 - Problems arrive additionally as warning toasts.
 - **OpenCode Desktop (experimental)**: the "Env Loader" panel shows the same
-  status with a Refresh button. Toggle it with `mod+alt+e` or by typing `/env`
-  in the desktop composer. In the terminal TUI, `/env` opens a status dialog
-  instead — the dialog and the panel show the same data. Enable the plugin in
+  status with a Refresh button and reloads itself when the server emits the
+  `updated` event. Toggle it with `mod+alt+e` or by typing `/env` in the
+  desktop composer. In the terminal TUI, `/env` opens a status dialog instead —
+  the dialog and the panel show the same data. Enable the plugin in
   Settings → Extensions → Plugins.
 
 ## RPC for clients and plugins
@@ -452,6 +452,7 @@ npm run typecheck:gui
 | `src/core/` | Pure dotenv parsing, policy, and loading (no OpenCode imports) |
 | `src/index.ts` | Server part: delivery hooks, MCP transform, session refresh, project approval |
 | `src/rpc.ts` | The `env-loader` RPC contract |
+| `src/types.ts` | Pure status types shared by the RPC contract and the GUI half |
 | `src/tui.ts` | TUI part: `/env` command and warning toasts |
 | `gui/` | GUI part (OpenCode Desktop): `/env` toggles the "Env Loader" panel |
 | `plugin/` | Generated local deployment (`npm run build:local`), not committed |
@@ -460,8 +461,9 @@ npm run typecheck:gui
   `tests/wiring.test.ts` drives the server part with a fake plugin context
   and temporary files, including the option validation;
   `tests/gui.test.ts` pins the GUI command spec (the `/env` slash form, the
-  required `user` field) textually, since the GUI half needs the desktop
-  host; `tests/release-config.test.ts` pins the release-please config
+  shared status type, the envelope unwrap, and the `updated` subscription)
+  textually, since the GUI half needs the desktop host;
+  `tests/release-config.test.ts` pins the release-please config
   (root package registered, `v*` tag format, the `plugin.toml` extra-file).
 - Coverage is measured with `bun run test:coverage` at 100% functions and
   lines; `bunfig.toml` fails the run below 99% so new branches must come with

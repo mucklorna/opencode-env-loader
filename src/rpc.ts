@@ -6,27 +6,9 @@
  * method that carries values, and only for keys that were actually applied.
  */
 import { Rpc } from "@opencode/plugin/rpc";
+import type { EnvStatus, Origin, ProjectState, UserState } from "./types.ts";
 
-/** How the approved project `.env` was resolved for this location. */
-export type ProjectState = "approved" | "declined" | "pending" | "missing" | "disabled";
-
-/** Whether the global user `.env` exists and was read. */
-export type UserState = "loaded" | "missing";
-
-/** Which configured file provided an applied key. */
-export type Origin = "user" | "extra" | "project";
-
-/** Current loader status, safe to display: key names and diagnostics only. */
-export type EnvStatus = {
-  readonly applied: readonly string[];
-  readonly sources: Readonly<Record<string, Origin>>;
-  readonly overridden: readonly { key: string; from: Origin; to: Origin }[];
-  readonly skipped: readonly { key: string; reason: "denied" | "existing" }[];
-  readonly problems: readonly string[];
-  readonly filesRead: number;
-  readonly user: UserState;
-  readonly project: ProjectState;
-};
+export type { EnvStatus, Origin, ProjectState, UserState } from "./types.ts";
 
 const statusSchema = {
   type: "object",

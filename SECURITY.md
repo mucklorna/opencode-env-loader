@@ -99,3 +99,10 @@ signature. npm publishes the same tarball (trusted publishing with
 provenance), so both copies must match `SHASUMS256.txt` — download the
 artifacts from the GitHub release page manually if you prefer not to use
 `gh`.
+
+The publish workflow also records GitHub build provenance for the tarball
+(`actions/attest`), which `gh attestation verify` checks:
+
+```sh
+gh attestation verify "$PKG" --repo "$REPO"
+```

@@ -86,6 +86,9 @@ GitHub release, then publishes and signs the npm tarball automatically.
 - When a commit was written with OpenCode, credit it as a co-author: append
   `Co-authored-by: OpenCode <noreply@opencode.ai>` as the last trailer of
   the commit message.
+- Sign off every commit (`git commit -s`, adding a
+  `Signed-off-by:` trailer): the repository enables the GitHub commit signoff
+  policy, so web-based commits require it and CLI commits should match.
 - Commit messages: a Conventional Commits subject under ~72 characters, plus
   a body for anything non-obvious — what changed and why, as short bullets
   when there is more than one change. `chore(release)` commits are exempt

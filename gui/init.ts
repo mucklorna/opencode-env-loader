@@ -4,17 +4,7 @@
  */
 import plugin from "@opencode/plugin";
 import ui from "@opencode/ui";
-
-interface EnvStatusView {
-  applied: string[];
-  sources?: Record<string, string>;
-  overridden?: { key: string; from: string; to: string }[];
-  skipped: { key: string; reason: string }[];
-  problems: string[];
-  filesRead: number;
-  user: string;
-  project: string;
-}
+import type { EnvStatus } from "../src/types.ts";
 
 export default plugin.defineWindow((ctx) => {
   const Server = ctx.GetService("Server");
@@ -23,28 +13,40 @@ export default plugin.defineWindow((ctx) => {
   let state: {
     tag: "loading" | "ready" | "error";
     attempt: number;
-    status: EnvStatusView | null;
+    status: EnvStatus | null;
     error: string;
   } = { tag: "loading", attempt: 0, status: null, error: "" };
+
+  function store(result: { ok: boolean; json?: unknown; error?: string }, attempt: number): void {
+    if (state.attempt !== attempt) return;
+    const json = (result.json as { output?: unknown } | undefined)?.output;
+    state = result.ok && json
+      ? { tag: "ready", attempt, status: json as EnvStatus, error: "" }
+      : { tag: "error", attempt, status: null, error: result.error ?? "Request failed" };
+    changed.Fire();
+  }
+
+  function fetchStatus(attempt: number): void {
+    task.spawn(async () => {
+      const result = await Server.RpcAsync("env-loader", "status", {});
+      store(result, attempt);
+    });
+  }
 
   function refresh(): void {
     const attempt = state.attempt + 1;
     state = { tag: "loading", attempt, status: state.status, error: "" };
     changed.Fire();
-    task.spawn(async () => {
-      const result = await Server.RpcAsync("env-loader", "status", {});
-      if (state.attempt !== attempt) return;
-      // The HTTP body wraps the payload in an `output` key; RpcAsync returns
-      // the raw body, so unwrap it here (the TUI's client.rpc does it itself).
-      const json = (result.json as { output?: unknown } | undefined)?.output;
-      state = result.ok && json
-        ? { tag: "ready", attempt, status: json as EnvStatusView, error: "" }
-        : { tag: "error", attempt, status: null, error: result.error ?? "Request failed" };
-      changed.Fire();
-    });
+    fetchStatus(attempt);
   }
 
   refresh();
+
+  Server.OnEvent("rpc.env-loader.updated", { allServers: true }).Connect(() => {
+    const attempt = state.attempt + 1;
+    state = { ...state, attempt };
+    fetchStatus(attempt);
+  });
 
   ctx.AddPanel({
     id: "main",
@@ -61,7 +63,7 @@ export default plugin.defineWindow((ctx) => {
         }
         const status = state.status;
         const byOrigin = (origin: string) =>
-          status.applied.filter((key) => (status.sources?.[key] ?? "extra") === origin);
+          status.applied.filter((key) => (status.sources[key] ?? "extra") === origin);
         const groups: [string, string[]][] = [
           ["User file", byOrigin("user")],
           ["Extra files", byOrigin("extra")],
@@ -80,7 +82,7 @@ export default plugin.defineWindow((ctx) => {
         if (status.applied.length === 0) {
           rows.push(ui.text("—", { color: "text-weak" }));
         }
-        if (status.overridden?.length) {
+        if (status.overridden.length) {
           rows.push(
             ui.text(
               `Overridden: ${status.overridden

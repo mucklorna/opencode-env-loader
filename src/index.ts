@@ -308,19 +308,6 @@ export function defineEnvLoader(deps: EnvLoaderDeps = {}) {
         await ctx.mcp.reload();
       };
 
-      const registration = await ctx.rpc.register(EnvLoader, {
-        status: async () => status(),
-        reload: async () => {
-          const { result, labels } = load(state.projectState === "approved");
-          apply(result, labels);
-          await syncMcp();
-          const current = await status();
-          await registration.events.emit("updated", current);
-          return current;
-        },
-        values: async () => ({ ...state.values }),
-      });
-
       const requestProject = createProjectGate(
         (input) =>
           ctx.permission.assert({
@@ -335,21 +322,43 @@ export function defineEnvLoader(deps: EnvLoaderDeps = {}) {
         state,
       );
 
+      const registration = await ctx.rpc.register(EnvLoader, {
+        status: async () => status(),
+        reload: async () => {
+          const { result, labels } = load(state.projectState === "approved");
+          apply(result, labels);
+          await syncMcp();
+          const current = await status();
+          await emitUpdated(current);
+          return current;
+        },
+        values: async () => ({ ...state.values }),
+      });
+
+      async function emitUpdated(current: EnvStatus) {
+        await registration.events.emit("updated", current);
+      }
+
       const onSessionCreated = async (sessionID: string) => {
         const approved = await requestProject(sessionID);
         const { result, labels } = load(approved);
         apply(result, labels);
         await syncMcp();
-        await registration.events.emit("updated", await status());
+        await emitUpdated(await status());
       };
 
       void (async () => {
         try {
-          for await (const event of await ctx.event.subscribe({
+          for await (const event of ctx.event.subscribe({
             types: ["session.created"],
             signal: controller.signal,
           })) {
-            await onSessionCreated(event.data.sessionID);
+            if (controller.signal.aborted) return;
+            try {
+              await onSessionCreated(event.data.sessionID);
+            } catch (error) {
+              console.warn(`env-loader: session refresh failed (${String(error)})`);
+            }
           }
         } catch (error) {
           if (controller.signal.aborted) return;

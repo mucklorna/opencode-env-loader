@@ -30,6 +30,52 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Workflow static analysis on every push and PR: `zizmor` (injection,
+  credential persistence, cache poisoning, unpinned actions) and `actionlint`
+  (workflow syntax and shell expressions) in `workflow-security.yml`.
+- Dependency review on pull requests (`dependency-review.yml`): blocks PRs
+  that introduce vulnerable dependencies.
+- GitHub build provenance for the release tarball via `actions/attest` in
+  `publish.yml`, alongside the cosign signature bundle.
+- Immutable releases are enabled on the repository.
+- The Desktop "Env Loader" panel refreshes live: it subscribes to the
+  server's `rpc.env-loader.updated` event instead of relying on the Refresh
+  button alone.
+- A failed `session.created` refresh logs a warning and keeps the session
+  watcher running; the next session still gets fresh values.
+
+### Changed
+
+- Architectural: the status types (`EnvStatus`, `Origin`, `ProjectState`,
+  `UserState`) moved to the pure `src/types.ts`; `src/rpc.ts` re-exports them,
+  and the GUI half imports them instead of redeclaring a local view.
+- Architectural: the `session.created` watcher no longer awaits
+  `ctx.event.subscribe` and guards each refresh separately from the stream.
+- Repository hardening: branch protection now requires code-owner review and
+  dismisses stale approvals; Actions are restricted to selected SHA-pinned
+  actions; web commit signoff is required; the `npm-publish` environment
+  gates the publish job; immutable releases are enabled; `CITATION.cff` was
+  added and `CONTRIBUTING.md` documents the signoff rule.
+
+### Removed
+
+- OSSF Scorecard workflow and README badge: the same checks are covered by
+  GitHub-native free features (CodeQL, Dependabot, dependency review, branch
+  protection, Actions allowlist, artifact attestations) and by `zizmor` /
+  `actionlint` workflow analysis.
+
+### Fixed
+
+- Workflow hardening found by zizmor: `persist-credentials: false` on every
+  `actions/checkout`, `no-cache: true` on `setup-bun` in the publish job, and
+  the release tag passed to `gh workflow run` through an environment variable
+  instead of inline template expansion.
+- The GUI panel's `output` envelope unwrap is documented and covered by a
+  structural test; the TUI/GUI status shapes now share one source of truth.
+
+### Documentation
+
+- README test badge reflects the current suite; `.superpowers/` is ignored.
 - `/env` works in the OpenCode Desktop composer: it toggles the Env Loader
   panel (`mod+alt+e` still works). The terminal TUI keeps its `/env` status
   dialog; both surfaces show the same names-only status.

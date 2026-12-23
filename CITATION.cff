@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "opencode-env-loader"
+abstract: "Load dotenv files into OpenCode sessions and deliver the values to shells, MCP servers, and other plugins."
+authors:
+  - name: "mucklorna"
+repository-code: "https://github.com/mucklorna/opencode-env-loader"
+url: "https://www.npmjs.com/package/@mucklorna/opencode-env-loader"
+license: MIT

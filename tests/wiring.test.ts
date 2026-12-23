@@ -44,6 +44,7 @@ function fakeCtx(locationDir: string, options: Record<string, unknown> = {}) {
     asserts: AnyRecord[];
     assertBehavior: "resolve" | "reject" | "hang";
     subscribeBehavior: "stream" | "reject";
+    failNextEmit: boolean;
     emitted: EnvStatus[];
     queue: AnyRecord[];
     disposed: number;
@@ -52,6 +53,7 @@ function fakeCtx(locationDir: string, options: Record<string, unknown> = {}) {
     asserts: [],
     assertBehavior: "resolve",
     subscribeBehavior: "stream",
+    failNextEmit: false,
     emitted: [],
     queue: [],
     disposed: 0,
@@ -83,7 +85,7 @@ function fakeCtx(locationDir: string, options: Record<string, unknown> = {}) {
       },
     },
     event: {
-      subscribe: async (opts: { signal: AbortSignal }) => {
+      subscribe: (opts: { signal: AbortSignal }) => {
         if (state.subscribeBehavior === "reject") throw new Error("stream failed");
         return {
           async *[Symbol.asyncIterator]() {
@@ -105,6 +107,10 @@ function fakeCtx(locationDir: string, options: Record<string, unknown> = {}) {
         return {
           events: {
             emit: async (_name: string, data: EnvStatus) => {
+              if (state.failNextEmit) {
+                state.failNextEmit = false;
+                throw new Error("emit failed");
+              }
               state.emitted.push(data);
             },
           },
@@ -636,6 +642,31 @@ describe("env-loader wiring", () => {
       expect(state.emitted.at(-1)).toMatchObject({ project: "declined", filesRead: 1 });
       expect(state.asserts).toHaveLength(1);
     } finally {
+      await cleanupFn();
+      cleanup();
+    }
+  });
+
+  test("a failed session refresh logs a warning and keeps watching", async () => {
+    const { configDir, projectDir, cleanup } = tempWorkspace();
+    writeFileSync(join(configDir, ".env"), "USER_KEY=u\n");
+    const warn = spyOn(console, "warn");
+    const { ctx, state } = fakeCtx(projectDir, { project: "never" });
+    state.failNextEmit = true;
+    const plugin = defineEnvLoader({ opencodeDir: configDir, baseEnv: {}, runCommand: noCommands });
+    const cleanupFn = await plugin.setup(ctx);
+    try {
+      state.queue.push({ type: "session.created", data: { sessionID: "ses_1" } });
+      await waitFor(() =>
+        warn.mock.calls.some(([message]) => String(message).includes("session refresh failed")),
+      );
+      expect(state.emitted).toHaveLength(0);
+
+      state.queue.push({ type: "session.created", data: { sessionID: "ses_2" } });
+      await waitFor(() => state.emitted.length === 1);
+      expect(state.emitted.at(-1)!.applied).toEqual(["USER_KEY"]);
+    } finally {
+      warn.mockRestore();
       await cleanupFn();
       cleanup();
     }

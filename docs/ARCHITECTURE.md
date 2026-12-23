@@ -13,8 +13,9 @@ effect and receive their dependencies injected.
 | `src/core/` | Pure dotenv parsing (`parseEnv`, `unwrapValue`, `expandValue`), policy (`DENIED_KEYS`, `envFilesFor`, `resolveOpenCodeDir`), and loading (`loadEnvFiles`) with injected `readFile`/`runCommand`/`baseEnv`. Returns values with per-key file attribution; touches no environment and no OpenCode API. |
 | `src/index.ts` | Server part. Loads files at setup, injects values into shells (`ctx.shell.hook("create.before")`), merges them into local MCP servers' `environment` and fills declared remote headers (`ctx.mcp.transform`), refreshes on `session.created`, requests project-file approval (`ctx.permission.assert`), registers the RPC, cleans up on unload. |
 | `src/rpc.ts` | The `env-loader` contract: `status`/`reload`/`values` methods and the `updated` event. Diagnostics stay names-only; `values` is the single value-carrying method, for other plugins and clients. |
+| `src/types.ts` | Pure status types (`EnvStatus`, `Origin`, `ProjectState`, `UserState`) shared by the contract and the GUI half. |
 | `src/tui.ts` | TUI part: `/env` slash command with a status dialog; warning toasts for problems. |
-| `gui/plugin.toml`, `gui/init.ts` | GUI part (Desktop, contract 1.22): status panel; the toggle command doubles as the `/env` slash command in the desktop composer, served over `Server.RpcAsync`. |
+| `gui/plugin.toml`, `gui/init.ts` | GUI part (Desktop, contract 1.22): status panel; the toggle command doubles as the `/env` slash command in the desktop composer, served over `Server.RpcAsync`; the panel also refreshes on the `rpc.env-loader.updated` event. |
 
 Dependencies point one way:
 
@@ -68,7 +69,8 @@ The spike against OpenCode 2.6.7 established:
      `approvalTimeout` guard counts as declined (fail closed). Once approved,
      later sessions load the file through the saved approval.
    After a refresh that changed the key set, `ctx.mcp.reload()` re-applies the
-   MCP transform, and the RPC emits `updated`.
+   MCP transform, and the RPC emits `updated`. A failure inside one session
+   refresh is logged and does not stop the `session.created` watcher.
 3. **Cleanup** (plugin unload / location rebuild): abort the session watcher
    and dispose the RPC. Nothing needs "release": values never left the
    instance's memory, and sessions share the server, so pi-style teardown
@@ -142,8 +144,9 @@ intentional simplifications; see README limitations.
   reload RPC, logging, names-only status, cleanup) against real temporary
   files.
 - `tests/gui.test.ts` and `tests/release-config.test.ts` pin structural
-  contracts the runtime cannot reach in Bun: the GUI command spec and the
-  release-please configuration.
+  contracts the runtime cannot reach in Bun: the GUI command spec, the shared
+  status type, the `updated` subscription, and the release-please
+  configuration.
 - `bun run test:coverage` reports 100% functions and lines over `src/` (test
   files are excluded via `bunfig.toml`, which also fails the run below a 99%
   threshold so new branches must come with tests).
