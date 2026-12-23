@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1](https://github.com/mucklorna/opencode-env-loader/compare/v1.2.0...v1.2.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* unwrap the RPC output envelope in the desktop panel ([#7](https://github.com/mucklorna/opencode-env-loader/issues/7)) ([0ce4222](https://github.com/mucklorna/opencode-env-loader/commit/0ce422209b35b1d22d0e31c7155b177db29bb302f07bf8d67511f71851af9583))
+
 ## [1.2.0](https://github.com/mucklorna/opencode-env-loader/compare/v1.1.0...v1.2.0) (2026-12-23)
 
 
