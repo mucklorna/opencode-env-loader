@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0](https://github.com/mucklorna/opencode-env-loader/compare/v1.2.1...v1.3.0) (2026-12-23)
+
+
+### Features
+
+* release hardened env-loader 1.3.0 ([#13](https://github.com/mucklorna/opencode-env-loader/issues/13)) ([0e8fb29](https://github.com/mucklorna/opencode-env-loader/commit/0e8fb2976089150b5c3657aa34d87c3a1ade7e826aea9af44e86871ec9d0d544))
+
 ## [1.2.1](https://github.com/mucklorna/opencode-env-loader/compare/v1.2.0...v1.2.1) (2026-12-23)
 
 
