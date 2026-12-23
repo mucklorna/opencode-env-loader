@@ -12,6 +12,7 @@ interface EnvStatusView {
   skipped: { key: string; reason: string }[];
   problems: string[];
   filesRead: number;
+  user?: string;
   project: string;
 }
 
@@ -64,6 +65,7 @@ export default plugin.defineWindow((ctx) => {
           ["Project file", byOrigin("project")],
         ];
         const rows = [
+          ui.text(`User .env: ${status.user ?? "missing"}`, { color: "text-weak" }),
           ui.text(`Project .env: ${status.project}`, { color: "text-weak" }),
           ui.text(`Applied (${status.applied.length})`, { weight: "semibold" }),
         ];

@@ -9,11 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `/env` and the Desktop panel report the state of the global user `.env`
+  (`User .env: loaded` / `missing`) right next to the project gate state, so
+  a missing or empty global file is visible instead of implied.
 - Release automation via release-please: a release PR keeps `package.json`
   and `CHANGELOG.md` in sync with Conventional Commits (feat → minor, fix →
   patch). Merging it is the whole release — the workflow creates the tag and
   GitHub release, dispatches the publish pipeline on the tag ref (tag-pinned
   cosign identity), and npm publishing keeps its trusted-publishing gate.
+
+### Changed
+
+- Architectural: the `env-loader` status contract gains `user` (`loaded` /
+  `missing`) for the global user `.env`, complementing the `project` state.
 
 ## [1.0.7] - 2026-12-23
 

@@ -6,7 +6,7 @@
 [![npm version](https://img.shields.io/npm/v/@mucklorna/opencode-env-loader)](https://www.npmjs.com/package/@mucklorna/opencode-env-loader)
 [![npm downloads](https://img.shields.io/npm/dw/@mucklorna/opencode-env-loader)](https://www.npmjs.com/package/@mucklorna/opencode-env-loader)
 [![OpenSSF Scorecard](https://api.scorecard.dev/badge/github.com/mucklorna/opencode-env-loader)](https://scorecard.dev/viewer/?uri=github.com%2Fmucklorna%2Fopencode-env-loader)
-[![Tests](https://img.shields.io/badge/tests-83%20passing-brightgreen)](tests)
+[![Tests](https://img.shields.io/badge/tests-85%20passing-brightgreen)](tests)
 [![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](bunfig.toml)
 [![Runtime: Bun >=1.4](https://img.shields.io/badge/runtime-Bun%20%3E%3D1.4-black?logo=bun&logoColor=white)](https://bun.sh)
 [![TypeScript: strict](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](package.json)
@@ -128,6 +128,7 @@ Run `/env` in the TUI — the status dialog lists every applied key, the file
 it came from, and any problems:
 
 ```
+User .env: loaded
 Project .env: missing
 User file (2): GITLAB_HOST, GITLAB_TOKEN
 Files read: 1
@@ -290,6 +291,7 @@ location rebuild), everything it kept is dropped.
 In the TUI, `/env` (also in the palette) opens a names-only status dialog:
 
 ```
+User .env: loaded
 Project .env: approved
 User file (5): CONFLUENCE_TOKEN, CONFLUENCE_URL, CONTEXT7_API_KEY, GITLAB_HOST, GITLAB_TOKEN
 Project file (2): DEPLOY_HOST, DEPLOY_TOKEN
@@ -298,6 +300,9 @@ Files read: 2
 Problems: none
 ```
 
+- The first two lines give the state of each dotenv layer: the global user
+  file (`loaded` or `missing`) and the project gate (`approved`, `declined`,
+  `pending`, `missing`, `disabled`).
 - Every applied key is grouped by the file it came from (`User file`,
   `Extra files`, `Project file`).
 - `Overridden` lists keys whose value a later file replaced, with the first
@@ -313,7 +318,7 @@ The server part registers the `env-loader` RPC with three methods and an
 
 | Method | Carries |
 |---|---|
-| `status` | names-only diagnostics: key names, per-key origin (`user` / `extra` / `project`), overridden keys, files read, skipped keys, problems, project state |
+| `status` | names-only diagnostics: key names, per-key origin (`user` / `extra` / `project`), overridden keys, files read, skipped keys, problems, user file state (`loaded` / `missing`), project state |
 | `reload` | re-runs the load and returns the same names-only status |
 | `values` | the applied **key→value map**, for other plugins and clients |
 

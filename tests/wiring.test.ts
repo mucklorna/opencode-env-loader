@@ -439,6 +439,33 @@ describe("env-loader wiring", () => {
     }
   });
 
+  test("the status reports the user file as loaded when it exists", async () => {
+    const { configDir, projectDir, cleanup } = tempWorkspace();
+    writeFileSync(join(configDir, ".env"), "USER_KEY=u\n");
+    const { ctx, state } = fakeCtx(projectDir);
+    const plugin = defineEnvLoader({ opencodeDir: configDir, baseEnv: {}, runCommand: noCommands });
+    const cleanupFn = await plugin.setup(ctx);
+    try {
+      expect((await state.rpcImpl.status()).user).toBe("loaded");
+    } finally {
+      await cleanupFn();
+      cleanup();
+    }
+  });
+
+  test("the status reports the user file as missing when it does not exist", async () => {
+    const { configDir, projectDir, cleanup } = tempWorkspace();
+    const { ctx, state } = fakeCtx(projectDir);
+    const plugin = defineEnvLoader({ opencodeDir: configDir, baseEnv: {}, runCommand: noCommands });
+    const cleanupFn = await plugin.setup(ctx);
+    try {
+      expect((await state.rpcImpl.status()).user).toBe("missing");
+    } finally {
+      await cleanupFn();
+      cleanup();
+    }
+  });
+
   test("a rejected project read is declined and fails closed", async () => {
     const { configDir, projectDir, cleanup } = tempWorkspace();
     writeFileSync(join(configDir, ".env"), "USER_KEY=u\n");

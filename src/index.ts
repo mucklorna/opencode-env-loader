@@ -20,7 +20,7 @@ import {
   resolveOpenCodeDir,
   type LoadResult,
 } from "./core/index.ts";
-import { EnvLoader, type EnvStatus, type Origin, type ProjectState } from "./rpc.ts";
+import { EnvLoader, type EnvStatus, type Origin, type ProjectState, type UserState } from "./rpc.ts";
 
 /** The project `.env` trust mode: ask through permissions, always, or never. */
 export type ProjectMode = "ask" | "always" | "never";
@@ -220,6 +220,7 @@ export function defineEnvLoader(deps: EnvLoaderDeps = {}) {
       const directory = ctx.location.directory;
       const opencodeDir = deps.opencodeDir ?? resolveOpenCodeDir(deps.baseEnv);
       const baseEnv = deps.baseEnv ?? process.env;
+      const userFile = join(opencodeDir, ".env");
       const projectFile = join(directory, ".opencode", ".env");
       const fileExists =
         deps.exists ??
@@ -267,7 +268,7 @@ export function defineEnvLoader(deps: EnvLoaderDeps = {}) {
         }
       };
 
-      const status = (): EnvStatus => ({
+      const status = async (): Promise<EnvStatus> => ({
         applied: [...new Set(Object.keys(state.values))].sort(),
         sources: Object.fromEntries(
           Object.entries(state.lastResult?.sources ?? {}).map(([key, index]) => [
@@ -283,6 +284,7 @@ export function defineEnvLoader(deps: EnvLoaderDeps = {}) {
         skipped: state.lastResult?.skipped ?? [],
         problems: state.lastResult?.problems ?? [],
         filesRead: state.lastResult?.filesRead ?? 0,
+        user: (await fileExists(userFile)) ? "loaded" : "missing",
         project: state.projectState,
       });
 
@@ -312,8 +314,9 @@ export function defineEnvLoader(deps: EnvLoaderDeps = {}) {
           const { result, labels } = load(state.projectState === "approved");
           apply(result, labels);
           await syncMcp();
-          await registration.events.emit("updated", status());
-          return status();
+          const current = await status();
+          await registration.events.emit("updated", current);
+          return current;
         },
         values: async () => ({ ...state.values }),
       });
@@ -337,7 +340,7 @@ export function defineEnvLoader(deps: EnvLoaderDeps = {}) {
         const { result, labels } = load(approved);
         apply(result, labels);
         await syncMcp();
-        await registration.events.emit("updated", status());
+        await registration.events.emit("updated", await status());
       };
 
       void (async () => {

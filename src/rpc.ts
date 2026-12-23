@@ -10,6 +10,9 @@ import { Rpc } from "@opencode/plugin/rpc";
 /** How the approved project `.env` was resolved for this location. */
 export type ProjectState = "approved" | "declined" | "pending" | "missing" | "disabled";
 
+/** Whether the global user `.env` exists and was read. */
+export type UserState = "loaded" | "missing";
+
 /** Which configured file provided an applied key. */
 export type Origin = "user" | "extra" | "project";
 
@@ -21,6 +24,7 @@ export type EnvStatus = {
   readonly skipped: readonly { key: string; reason: "denied" | "existing" }[];
   readonly problems: readonly string[];
   readonly filesRead: number;
+  readonly user: UserState;
   readonly project: ProjectState;
 };
 
@@ -59,9 +63,10 @@ const statusSchema = {
     },
     problems: { type: "array", items: { type: "string" } },
     filesRead: { type: "number" },
+    user: { type: "string", enum: ["loaded", "missing"] },
     project: { type: "string", enum: ["approved", "declined", "pending", "missing", "disabled"] },
   },
-  required: ["applied", "sources", "overridden", "skipped", "problems", "filesRead", "project"],
+  required: ["applied", "sources", "overridden", "skipped", "problems", "filesRead", "user", "project"],
   additionalProperties: false,
 } as const;
 

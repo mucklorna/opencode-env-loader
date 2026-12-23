@@ -73,11 +73,11 @@ export default Plugin.define({
                 ["Extra files", byOrigin("extra")],
                 ["Project file", byOrigin("project")],
               ];
-              const lines = [`Project .env: ${status.project}`];
+              const lines = [`User .env: ${status.user}`, `Project .env: ${status.project}`];
               for (const [label, keys] of groups) {
                 if (keys.length > 0) lines.push(`${label} (${keys.length}): ${keys.join(", ")}`);
               }
-              if (lines.length === 1) lines.push("Applied: none");
+              if (groups.every(([, keys]) => keys.length === 0)) lines.push("Applied: none");
               if (status.overridden.length > 0) {
                 lines.push(
                   `Overridden: ${status.overridden
