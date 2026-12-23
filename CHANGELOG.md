@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `/env` works in the OpenCode Desktop composer: it toggles the Env Loader
+  panel (`mod+alt+e` still works). The terminal TUI keeps its `/env` status
+  dialog; both surfaces show the same names-only status.
 - `/env` and the Desktop panel report the state of the global user `.env`
   (`User .env: loaded` / `missing`) right next to the project gate state, so
   a missing or empty global file is visible instead of implied.

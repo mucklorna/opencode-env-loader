@@ -309,7 +309,10 @@ Problems: none
   and the final origin.
 - Problems arrive additionally as warning toasts.
 - **OpenCode Desktop (experimental)**: the "Env Loader" panel shows the same
-  status with a Refresh button; enable it in Settings → Extensions → Plugins.
+  status with a Refresh button. Toggle it with `mod+alt+e` or by typing `/env`
+  in the desktop composer. In the terminal TUI, `/env` opens a status dialog
+  instead — the dialog and the panel show the same data. Enable the plugin in
+  Settings → Extensions → Plugins.
 
 ## RPC for clients and plugins
 

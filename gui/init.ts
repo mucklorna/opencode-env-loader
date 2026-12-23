@@ -12,7 +12,7 @@ interface EnvStatusView {
   skipped: { key: string; reason: string }[];
   problems: string[];
   filesRead: number;
-  user?: string;
+  user: string;
   project: string;
 }
 
@@ -65,7 +65,7 @@ export default plugin.defineWindow((ctx) => {
           ["Project file", byOrigin("project")],
         ];
         const rows = [
-          ui.text(`User .env: ${status.user ?? "missing"}`, { color: "text-weak" }),
+          ui.text(`User .env: ${status.user}`, { color: "text-weak" }),
           ui.text(`Project .env: ${status.project}`, { color: "text-weak" }),
           ui.text(`Applied (${status.applied.length})`, { weight: "semibold" }),
         ];
@@ -108,6 +108,7 @@ export default plugin.defineWindow((ctx) => {
     id: "toggle",
     title: "Env Loader: toggle panel",
     bind: "mod+alt+e",
+    slash: { name: "env" },
     run: () => Layout.TogglePanel("main"),
   });
 });
