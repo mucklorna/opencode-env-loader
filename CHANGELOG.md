@@ -54,6 +54,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The release-verification example in SECURITY.md pinned version 1.0.4 and
+  would have gone stale on every release; it now derives the version from
+  npm, checks `SHASUMS256.txt`, and uses `[.]` regex dots that survive
+  Git Bash argument mangling. Verified end to end against v1.0.6.
 - The documented precedence chain listed option `files` above the project
   file; in fact the project file is read last and wins. README now also
   shows a same-key example and the `Overridden` diagnostic. Stale

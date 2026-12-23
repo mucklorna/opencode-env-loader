@@ -63,18 +63,39 @@ the tarball and `SHASUMS256.txt`: one file with the signature, the signing
 certificate, and the Rekor transparency-log entry. Releases 1.0.3 and earlier
 shipped separate `.sig` and `.crt` files instead.
 
-Verify a tarball with cosign 3.x (substitute the release you are checking):
+The script below always verifies the release npm currently serves (the
+latest). It needs `npm`, `gh` (authenticated), `sha256sum`, and `cosign` 3.x;
+to pin an older release, replace the `VERSION` derivation with a literal such
+as `VERSION=1.0.6`. Regex dots are written as `[.]` (not `\.`) on purpose:
+some shells, notably Git Bash on Windows, mangle backslashes when passing
+arguments to native executables:
 
 ```sh
+REPO=mucklorna/opencode-env-loader
+VERSION=$(npm view @mucklorna/opencode-env-loader version)
+PKG=mucklorna-opencode-env-loader-$VERSION.tgz
+TAG="v${VERSION//./[.]}"   # regex-safe dots for the identity check
+
+# Download the release artifacts (tarball, signature bundle, checksums).
+gh release download "v$VERSION" --repo "$REPO" \
+  --pattern "$PKG" --pattern "$PKG.bundle" --pattern SHASUMS256.txt
+
+# Checksum: the tarball must match SHASUMS256.txt.
+sha256sum -c SHASUMS256.txt
+
+# Signature: the bundle must chain to this repo's own publish workflow
+# running for this exact release tag.
 cosign verify-blob \
-  --bundle mucklorna-opencode-env-loader-1.0.4.tgz.bundle \
+  --bundle "$PKG.bundle" \
   --certificate-identity-regexp \
-    '^https://github\.com/mucklorna/opencode-env-loader/\.github/workflows/publish\.yml@refs/tags/v1\.0\.4$' \
-  --certificate-oidc-issuer-regexp '^https://token\.actions\.githubusercontent\.com$' \
-  mucklorna-opencode-env-loader-1.0.4.tgz
+    "^https://github[.]com/mucklorna/opencode-env-loader/[.]github/workflows/publish[.]yml@refs/tags/${TAG}\$" \
+  --certificate-oidc-issuer-regexp '^https://token[.]actions[.]githubusercontent[.]com$' \
+  "$PKG"
 ```
 
-The identity pins the exact release tag: only the repo's own publish workflow
-running for that tag can have produced the signature. npm publishes the same
-tarball (trusted publishing with provenance), so both copies must match
-`SHASUMS256.txt`.
+All three steps must pass. The identity pins the exact release tag: only the
+repo's own publish workflow running for that tag can have produced the
+signature. npm publishes the same tarball (trusted publishing with
+provenance), so both copies must match `SHASUMS256.txt` — download the
+artifacts from the GitHub release page manually if you prefer not to use
+`gh`.
