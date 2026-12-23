@@ -7,6 +7,9 @@
 [![npm downloads](https://img.shields.io/npm/dw/@mucklorna/opencode-env-loader)](https://www.npmjs.com/package/@mucklorna/opencode-env-loader)
 [![Tests](https://img.shields.io/badge/tests-93%20passing-brightgreen)](tests)
 [![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](bunfig.toml)
+[![Workflow security](https://github.com/mucklorna/opencode-env-loader/actions/workflows/workflow-security.yml/badge.svg)](https://github.com/mucklorna/opencode-env-loader/actions/workflows/workflow-security.yml)
+[![Dependency review](https://github.com/mucklorna/opencode-env-loader/actions/workflows/dependency-review.yml/badge.svg)](https://github.com/mucklorna/opencode-env-loader/actions/workflows/dependency-review.yml)
+[![OpenCode 2.6+](https://img.shields.io/badge/OpenCode-2.6%2B-blue)](https://opencode.ai/docs/)
 [![Runtime: Bun >=1.4](https://img.shields.io/badge/runtime-Bun%20%3E%3D1.4-black?logo=bun&logoColor=white)](https://bun.sh)
 [![TypeScript: strict](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](package.json)
 [![Platforms](https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-blue)](https://github.com/mucklorna/opencode-env-loader/actions/workflows/ci.yml)
@@ -466,8 +469,11 @@ npm run typecheck:gui
   `tests/release-config.test.ts` pins the release-please config
   (root package registered, `v*` tag format, the `plugin.toml` extra-file).
 - Coverage is measured with `bun run test:coverage` at 100% functions and
-  lines; `bunfig.toml` fails the run below 99% so new branches must come with
-  tests.
+  lines over `src/`; `bunfig.toml` fails the run below 99% so new branches
+  must come with tests. The `Tests` and `Coverage` badges are static
+  (shields.io): GitHub Actions has no test-count badge, and the coverage
+  figure covers `src/` only — the GUI half is checked by structural tests in
+  `tests/gui.test.ts`.
 - Live verification against a running OpenCode is scripted in
   [CONTRIBUTING.md](CONTRIBUTING.md).
 - See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the module map, the

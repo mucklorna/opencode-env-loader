@@ -43,6 +43,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   button alone.
 - A failed `session.created` refresh logs a warning and keeps the session
   watcher running; the next session still gets fresh values.
+- `engines.bun: ">=1.4"` in `package.json`, matching the README/CONTRIBUTING
+  runtime requirement; CI now also runs on `macos-latest` so the Platforms
+  badge is backed by a real matrix.
+- README badges for `Workflow security`, `Dependency review`, and
+  `OpenCode 2.6+`; the static `Tests` and `Coverage` badges are documented
+  as static and scoped to `src/`.
 
 ### Changed
 
