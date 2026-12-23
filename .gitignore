@@ -23,5 +23,6 @@ Thumbs.db
 .DS_Store
 
 # Dev-machine OpenCode config (loads the local plugin deployment)
+opencode.json
 opencode.jsonc
 .remember/
