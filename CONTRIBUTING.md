@@ -25,7 +25,7 @@ npm run typecheck:gui
 
 | Path | What |
 |---|---|
-| `src/core.ts` | Pure dotenv parsing, policy, and load logic (no OpenCode imports). |
+| `src/core/` | Pure dotenv parsing, policy, and load logic (no OpenCode imports). |
 | `src/index.ts` | Server part: delivery hooks, MCP transform, session refresh, project approval. |
 | `src/rpc.ts` | The `env-loader` RPC contract shared with clients. |
 | `src/tui.ts` | TUI part: `/env` command and warning toasts. |
@@ -71,7 +71,7 @@ the TUI (`/env`) or OpenCode Desktop (the Env Loader panel) manually.
 
 ## Guidelines
 
-- Keep `src/core.ts` free of OpenCode imports; the wiring layers own every
+- Keep `src/core/` free of OpenCode imports; the wiring layers own every
   side effect and every injected dependency stays injectable for tests.
 - Messages and RPC payloads name keys, files, and line numbers — never values.
 - When a commit was written with OpenCode, credit it as a co-author: append

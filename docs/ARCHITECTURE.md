@@ -3,14 +3,14 @@
 `opencode-env-loader` is an [OpenCode](https://opencode.ai) plugin package
 with four parts: a server part that loads dotenv files and delivers the
 values, an RPC contract, a TUI part, and an experimental GUI part for OpenCode
-Desktop. Everything in `src/core.ts` is pure; the wiring layers own every side
+Desktop. Everything in `src/core/` is pure; the wiring layers own every side
 effect and receive their dependencies injected.
 
 ## Module map
 
 | File | Responsibility |
 |---|---|
-| `src/core.ts` | Pure dotenv parsing (`parseEnv`, `unwrapValue`, `expandValue`), policy (`DENIED_KEYS`, `envFilesFor`, `resolveOpenCodeDir`), and loading (`loadEnvFiles`) with injected `readFile`/`runCommand`/`baseEnv`. Returns values; touches no environment and no OpenCode API. |
+| `src/core/` | Pure dotenv parsing (`parseEnv`, `unwrapValue`, `expandValue`), policy (`DENIED_KEYS`, `envFilesFor`, `resolveOpenCodeDir`), and loading (`loadEnvFiles`) with injected `readFile`/`runCommand`/`baseEnv`. Returns values with per-key file attribution; touches no environment and no OpenCode API. |
 | `src/index.ts` | Server part. Loads files at setup, injects values into shells (`ctx.shell.hook("create.before")`), merges them into local MCP servers (`ctx.mcp.transform`), refreshes on `session.created`, requests project-file approval (`ctx.permission.assert`), registers the RPC, cleans up on unload. |
 | `src/rpc.ts` | The `env-loader` contract: `status`/`reload`/`values` methods and the `updated` event. Diagnostics stay names-only; `values` is the single value-carrying method, for other plugins and clients. |
 | `src/tui.ts` | TUI part: `/env` slash command with a status dialog; warning toasts for problems. |

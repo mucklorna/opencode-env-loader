@@ -34,7 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The documented precedence chain listed option `files` above the project
   file; in fact the project file is read last and wins. README now also
-  shows a same-key example and the `Overridden` diagnostic.
+  shows a same-key example and the `Overridden` diagnostic. Stale
+  `src/core.ts` references became `src/core/` (ARCHITECTURE, CONTRIBUTING).
 - Release notes are no longer clobbered by the generator's own stdout: the
   workflow calls the script directly instead of redirecting into the file the
   script writes.
