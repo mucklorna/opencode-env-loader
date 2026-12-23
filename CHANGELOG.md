@@ -65,9 +65,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Workflow static analysis on every push and PR: `zizmor` (injection,
   credential persistence, cache poisoning, unpinned actions) and `actionlint`
-  (workflow syntax and shell expressions) in `workflow-security.yml`.
-- Dependency review on pull requests (`dependency-review.yml`): blocks PRs
-  that introduce vulnerable dependencies.
+  (workflow syntax and shell expressions) as a `workflows` job in `ci.yml`.
+- Dependency review on pull requests as a `dependency-review` job in `ci.yml`:
+  blocks PRs that introduce vulnerable dependencies.
 - GitHub build provenance for the release tarball via `actions/attest` in
   `publish.yml`, alongside the cosign signature bundle.
 - The Desktop "Env Loader" panel refreshes live: it subscribes to the
@@ -78,12 +78,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `engines.bun: ">=1.4"` in `package.json`, matching the README/CONTRIBUTING
   runtime requirement; CI covers Linux and Windows only (macOS is not a
   supported/tested platform).
-- README badges for `Workflow security`, `Dependency review`, and
-  `OpenCode 2.6+`; the static `Tests` and `Coverage` badges are documented
-  as static and scoped to `src/`.
+- README badge for `OpenCode 2.6+`; the static `Tests` and `Coverage` badges
+  are documented as static and scoped to `src/`.
 
 ### Changed
 
+- CI/CD optimization: PR checks are merged into one `ci.yml` workflow
+  (`test`, `typecheck`, `workflows`, `dependency-review`) with
+  `cancel-in-progress` concurrency; duplicated typechecking was removed from
+  the OS matrix; Bun dependencies are cached and Bun is pinned to 1.4.5 with
+  `--frozen-lockfile`; lightweight jobs use `ubuntu-slim` and all jobs have
+  timeouts; `publish.yml` publishes the packed tarball directly and drops the
+  redundant `npm pack --dry-run`.
 - Architectural: the status types (`EnvStatus`, `Origin`, `ProjectState`,
   `UserState`) moved to the pure `src/types.ts`; `src/rpc.ts` re-exports them,
   and the GUI half imports them instead of redeclaring a local view.

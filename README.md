@@ -7,8 +7,6 @@
 [![npm downloads](https://img.shields.io/npm/dw/@mucklorna/opencode-env-loader)](https://www.npmjs.com/package/@mucklorna/opencode-env-loader)
 [![Tests](https://img.shields.io/badge/tests-93%20passing-brightgreen)](tests)
 [![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](bunfig.toml)
-[![Workflow security](https://github.com/mucklorna/opencode-env-loader/actions/workflows/workflow-security.yml/badge.svg)](https://github.com/mucklorna/opencode-env-loader/actions/workflows/workflow-security.yml)
-[![Dependency review](https://github.com/mucklorna/opencode-env-loader/actions/workflows/dependency-review.yml/badge.svg)](https://github.com/mucklorna/opencode-env-loader/actions/workflows/dependency-review.yml)
 [![OpenCode 2.6+](https://img.shields.io/badge/OpenCode-2.6%2B-blue)](https://opencode.ai/docs/)
 [![Runtime: Bun >=1.4](https://img.shields.io/badge/runtime-Bun%20%3E%3D1.4-black?logo=bun&logoColor=white)](https://bun.sh)
 [![TypeScript: strict](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](package.json)
@@ -488,3 +486,4 @@ verify signed release artifacts.
 ## License
 
 [MIT](LICENSE)
+
