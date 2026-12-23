@@ -96,14 +96,22 @@ function createShellInjector(getValues: () => Record<string, string>) {
  * more methods, this view is all the merger touches (and what tests fake).
  */
 export interface McpEditorView {
-  list(): readonly [string, { type: string; environment?: Record<string, string> }][];
+  list(): readonly [
+    string,
+    {
+      type: string;
+      environment?: Record<string, string>;
+      headers?: Record<string, string>;
+    },
+  ][];
   update(name: string, edit: (draft: Record<string, unknown>) => void): void;
 }
 
 /**
  * Build the MCP transform: explicit config wins, so only keys absent from the
- * server's own `environment` are added. Transforms replay onto a fresh value,
- * so no state accumulates here.
+ * server's own `environment` are added. Remote servers receive no additions —
+ * their `headers` only get values filled in for entries the config declares
+ * empty, so a third-party endpoint never receives a key it was not pointed at.
  */
 function createMcpMerger(getValues: () => Record<string, string>) {
   return (editor: McpEditorView): void => {
@@ -111,17 +119,45 @@ function createMcpMerger(getValues: () => Record<string, string>) {
     for (const [name, config] of editor.list()) {
       // `Types.DeepMutable` wraps the union so `config.type !== "local"`
       // does not narrow; the shape cast keeps the local fields reachable.
-      if (config.type !== "local") continue;
-      const existing = config.environment ?? {};
+      if (config.type !== "local") {
+        const headers = { ...(config.headers ?? {}) };
+        if (!fillEmptyValues(headers, values)) continue;
+        editor.update(name, (draft) => {
+          draft.headers = headers;
+        });
+        continue;
+      }
+      const environment = { ...(config.environment ?? {}) };
+      const filled = fillEmptyValues(environment, values);
       const additions = Object.fromEntries(
-        Object.entries(values).filter(([key]) => !hasEnvKey(existing, key)),
+        Object.entries(values).filter(([key]) => !hasEnvKey(environment, key)),
       );
-      if (Object.keys(additions).length === 0) continue;
+      if (!filled && Object.keys(additions).length === 0) continue;
       editor.update(name, (draft) => {
-        draft.environment = { ...existing, ...additions };
+        draft.environment = { ...environment, ...additions };
       });
     }
   };
+}
+
+/**
+ * `{env:VAR}` placeholders substitute to "" when the config text is parsed —
+ * before plugins load — whenever the variable is missing from the real
+ * environment. Fill them from the store: an empty value is the request, a
+ * literal value always wins and is never overwritten.
+ */
+function fillEmptyValues(record: Record<string, string>, values: Record<string, string>): boolean {
+  let filled = false;
+  for (const [name, value] of Object.entries(record)) {
+    if (value !== "") continue;
+    const match = Object.keys(values).find((candidate) => candidate.toUpperCase() === name.toUpperCase());
+    if (match === undefined) continue;
+    const resolved = values[match];
+    if (resolved === undefined) continue;
+    record[name] = resolved;
+    filled = true;
+  }
+  return filled;
 }
 
 /**

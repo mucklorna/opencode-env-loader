@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Remote MCP servers get their declared `headers` filled from the store: an
+  empty header value is what a `{env:VAR}` for a missing variable becomes at
+  config parse time, before plugins load, and the transform now completes it.
+  Local servers fill empty `environment` values the same way. Headers are
+  never added, so a remote endpoint receives only the keys its config
+  explicitly declares.
+
+### Changed
+
+- Architectural: `mcp.transform` now covers remote servers (filling declared
+  empty `headers`) in addition to local `environment` merging.
+
 ## [1.0.6] - 2026-12-23
 
 ### Added

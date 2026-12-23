@@ -19,7 +19,7 @@ const waitFor = async (fn: () => boolean, timeoutMs = 2000) => {
 
 type AnyRecord = Record<string, unknown>;
 
-type McpServerView = { type: string; environment?: Record<string, string> };
+type McpServerView = { type: string; environment?: Record<string, string>; headers?: Record<string, string> };
 
 function fakeEditor(list: [string, McpServerView][]) {
   const updates: [string, McpServerView][] = [];
@@ -214,6 +214,72 @@ describe("env-loader wiring", () => {
       expect(updated.environment).toEqual({ B: "config", A: "1" });
       const [, added] = editor.updates[1];
       expect(added.environment).toEqual({ A: "1", B: "2" });
+    } finally {
+      await cleanupFn();
+      cleanup();
+    }
+  });
+
+  test("mcp transform fills empty remote headers from the store and never adds headers", async () => {
+    const { configDir, projectDir, cleanup } = tempWorkspace();
+    writeFileSync(join(configDir, ".env"), "CONTEXT7_API_KEY=ctx7sk-test\nA=1\n");
+    const { ctx, state } = fakeCtx(projectDir);
+    const plugin = defineEnvLoader({ opencodeDir: configDir, baseEnv: {}, runCommand: noCommands });
+    const cleanupFn = await plugin.setup(ctx);
+    try {
+      const editor = fakeEditor([
+        [
+          "context7",
+          {
+            type: "remote",
+            url: "https://mcp.context7.com/mcp",
+            headers: { CONTEXT7_API_KEY: "", LITERAL: "keep" },
+          },
+        ],
+      ]);
+      state.mcpTransform!(editor);
+      expect(editor.updates).toHaveLength(1);
+      const [, updated] = editor.updates[0];
+      expect(updated.headers).toEqual({ CONTEXT7_API_KEY: "ctx7sk-test", LITERAL: "keep" });
+    } finally {
+      await cleanupFn();
+      cleanup();
+    }
+  });
+
+  test("mcp transform leaves a remote server alone when no header matches an applied key", async () => {
+    const { configDir, projectDir, cleanup } = tempWorkspace();
+    writeFileSync(join(configDir, ".env"), "A=1\n");
+    const { ctx, state } = fakeCtx(projectDir);
+    const plugin = defineEnvLoader({ opencodeDir: configDir, baseEnv: {}, runCommand: noCommands });
+    const cleanupFn = await plugin.setup(ctx);
+    try {
+      const editor = fakeEditor([
+        ["context7", { type: "remote", url: "https://mcp.context7.com/mcp" }],
+        ["other", { type: "remote", url: "https://example.com", headers: { UNRELATED: "" } }],
+      ]);
+      state.mcpTransform!(editor);
+      expect(editor.updates).toHaveLength(0);
+    } finally {
+      await cleanupFn();
+      cleanup();
+    }
+  });
+
+  test("mcp transform fills an empty local environment value from the store", async () => {
+    const { configDir, projectDir, cleanup } = tempWorkspace();
+    writeFileSync(join(configDir, ".env"), "A=1\nAPI_KEY=from-env\n");
+    const { ctx, state } = fakeCtx(projectDir);
+    const plugin = defineEnvLoader({ opencodeDir: configDir, baseEnv: {}, runCommand: noCommands });
+    const cleanupFn = await plugin.setup(ctx);
+    try {
+      const editor = fakeEditor([
+        ["srv", { type: "local", command: ["x"], environment: { API_KEY: "" } }],
+      ]);
+      state.mcpTransform!(editor);
+      expect(editor.updates).toHaveLength(1);
+      const [, updated] = editor.updates[0];
+      expect(updated.environment).toEqual({ API_KEY: "from-env", A: "1" });
     } finally {
       await cleanupFn();
       cleanup();

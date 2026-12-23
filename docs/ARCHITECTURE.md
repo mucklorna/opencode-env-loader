@@ -11,7 +11,7 @@ effect and receive their dependencies injected.
 | File | Responsibility |
 |---|---|
 | `src/core/` | Pure dotenv parsing (`parseEnv`, `unwrapValue`, `expandValue`), policy (`DENIED_KEYS`, `envFilesFor`, `resolveOpenCodeDir`), and loading (`loadEnvFiles`) with injected `readFile`/`runCommand`/`baseEnv`. Returns values with per-key file attribution; touches no environment and no OpenCode API. |
-| `src/index.ts` | Server part. Loads files at setup, injects values into shells (`ctx.shell.hook("create.before")`), merges them into local MCP servers (`ctx.mcp.transform`), refreshes on `session.created`, requests project-file approval (`ctx.permission.assert`), registers the RPC, cleans up on unload. |
+| `src/index.ts` | Server part. Loads files at setup, injects values into shells (`ctx.shell.hook("create.before")`), merges them into local MCP servers' `environment` and fills declared remote headers (`ctx.mcp.transform`), refreshes on `session.created`, requests project-file approval (`ctx.permission.assert`), registers the RPC, cleans up on unload. |
 | `src/rpc.ts` | The `env-loader` contract: `status`/`reload`/`values` methods and the `updated` event. Diagnostics stay names-only; `values` is the single value-carrying method, for other plugins and clients. |
 | `src/tui.ts` | TUI part: `/env` slash command with a status dialog; warning toasts for problems. |
 | `gui/plugin.toml`, `gui/init.ts` | GUI part (Desktop, contract 1.22): status panel and toggle command via `Server.RpcAsync`. |
@@ -81,6 +81,16 @@ Windows). A key already present in `baseEnv` is skipped (`existing`);
 denylisted names are skipped outright (`denied`). Delivery re-checks
 `event.env` case-insensitively so a value that appeared in the real
 environment between load and shell creation still wins.
+
+### Remote headers are filled, never added
+
+`{env:VAR}` placeholders substitute to "" when the config text parses —
+before plugins load — so a remote server's declared header arrives empty
+whenever the variable is missing from the real environment. The transform
+fills such empty values from the store but never adds headers: a third-party
+endpoint receives only the keys its own config declares, so unrelated secrets
+cannot leak into an outbound request. Local servers keep the add-missing
+behavior for `environment` and also fill empty values the same way.
 
 ### Denylist as defense-in-depth
 

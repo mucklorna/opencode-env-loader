@@ -47,6 +47,9 @@ that OpenCode starts on the user's behalf:
   load per location, but shell delivery has no per-session scoping hook, so
   values of one location can reach shells created in another location on the
   same server. Only mix sensitive project files with locations you control.
+- Remote MCP servers receive values as request headers. The transform fills
+  only header entries the server's config declares empty and never adds
+  headers, so an endpoint gets exactly the keys the user pointed at it.
 - An approved project can rotate `!command` contents and the next session
   start re-runs them. Review `.opencode/.env` like you review other project
   config.
