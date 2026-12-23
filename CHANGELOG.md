@@ -5,14 +5,7 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
-### Changed
-
-- Documentation reworked: GitHub-native formatting throughout (alerts,
-  mermaid diagrams, collapsible sections, a FAQ), a `/env` dialog example,
-  and the delivery-surfaces table now covers remote headers and the `values`
-  RPC.
+## [1.0.7] - 2026-12-23
 
 ### Added
 
@@ -27,6 +20,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Architectural: `mcp.transform` now covers remote servers (filling declared
   empty `headers`) in addition to local `environment` merging.
+- Documentation reworked: GitHub-native formatting throughout (alerts,
+  mermaid diagrams, collapsible sections, a FAQ), a `/env` dialog example,
+  and the delivery-surfaces table now covers remote headers and the `values`
+  RPC.
+
+### Fixed
+
+- The release-verification example in SECURITY.md pinned version 1.0.4 and
+  would have gone stale on every release; it now derives the version from
+  npm, checks `SHASUMS256.txt`, and uses `[.]` regex dots that survive
+  Git Bash argument mangling. Verified end to end against v1.0.6.
 
 ## [1.0.6] - 2026-12-23
 
@@ -54,10 +58,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- The release-verification example in SECURITY.md pinned version 1.0.4 and
-  would have gone stale on every release; it now derives the version from
-  npm, checks `SHASUMS256.txt`, and uses `[.]` regex dots that survive
-  Git Bash argument mangling. Verified end to end against v1.0.6.
 - The documented precedence chain listed option `files` above the project
   file; in fact the project file is read last and wins. README now also
   shows a same-key example and the `Overridden` diagnostic. Stale
