@@ -9,34 +9,39 @@ Do not open a public issue for anything that looks exploitable.
 ## Threat model
 
 `opencode-env-loader` reads dotenv files and delivers the values to processes
-that OpenCode starts on the user's behalf:
+that OpenCode starts on the user's behalf. Three files, three trust levels:
 
-- The user file `~/.config/opencode/.env` is always read: it lives in the
-  user's own OpenCode config directory and is trusted like the rest of that
-  directory.
-- The project file `<project>/.opencode/.env` is read only after the
-  session's permission rules approve reading it. `read *.env` is `ask` in the
-  default policy, so the user sees the standard prompt; "Allow always" saves
-  the approval for the project. A rejection, an error, or a timeout counts as
-  declined and the file is skipped (fail closed). `project: "never"` disables
-  the file entirely.
-- Extra files from the `files` option are set in `opencode.json(c)` by the
-  user, so they carry the same trust as the configuration itself.
+| File | Trust level |
+|---|---|
+| `~/.config/opencode/.env` | always read — lives in the user's own OpenCode config directory and is trusted like the rest of that directory |
+| `files` option paths | set in `opencode.json(c)` by the user, so they carry the same trust as the configuration itself |
+| `<project>/.opencode/.env` | read only after the session's permission rules approve it — `read *.env` is `ask` in the default policy, so the user sees the standard prompt; "Allow always" saves the approval for the project. A rejection, an error, or a timeout counts as declined and the file is skipped (fail closed). `project: "never"` disables the file entirely |
+
+### What the values can reach
+
+| Surface | Delivery |
+|---|---|
+| Shell tool | keys absent from the shell env are added per shell |
+| Local MCP servers | keys absent from the server's `environment` are added |
+| Remote MCP servers | **only header entries the server's config declares empty** are filled — headers are never added, so an endpoint receives exactly the keys the user pointed at it |
+| Other plugins / clients | the `values` RPC method returns the applied key→value map; project keys appear only after their file is approved |
+
+The real environment of the OpenCode server is never written, and env-loader
+registers no agent-facing tool — the model cannot read or enumerate the
+values.
 
 ### What the plugin treats as a boundary
 
 - The denylist (`PATH`, `NODE_OPTIONS`, `LD_PRELOAD`, shell startup hooks,
-  `OPENCODE_CONFIG`, …) is best-effort defense-in-depth, not the security
+  `OPENCODE_CONFIG`, …) is best-effort defense-in-depth, **not** the security
   boundary. The boundary is project approval: an approved `.env` can still
   run `!command`, which is arbitrary code execution by design.
 - Diagnostics surfaces (`status`, `reload`, the `updated` event, the TUI
   dialog, and the GUI panel) name keys, files, and line numbers — never
-  values. The dedicated `values` RPC method returns the applied key→value map
-  to other plugins and clients: it mirrors delivery (project keys appear only
-  after their file is approved), and env-loader registers no agent-facing
-  tool, so the model cannot read the map. A failed `!command` reports its
-  exit code, signal, or error code; stderr is discarded so a failure cannot
-  echo a secret.
+  values. The one value-carrying surface is the `values` RPC method above;
+  no agent-facing tool exposes it.
+- A failed `!command` reports its exit code, signal, or error code; stderr is
+  discarded so a failure cannot echo a secret.
 - Values are kept in the plugin instance's memory. `process.env` of the
   server is never written, so unrelated server processes (providers, LSP,
   formatters) do not receive the variables.
@@ -47,9 +52,6 @@ that OpenCode starts on the user's behalf:
   load per location, but shell delivery has no per-session scoping hook, so
   values of one location can reach shells created in another location on the
   same server. Only mix sensitive project files with locations you control.
-- Remote MCP servers receive values as request headers. The transform fills
-  only header entries the server's config declares empty and never adds
-  headers, so an endpoint gets exactly the keys the user pointed at it.
 - An approved project can rotate `!command` contents and the next session
   start re-runs them. Review `.opencode/.env` like you review other project
   config.

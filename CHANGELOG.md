@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Documentation reworked: GitHub-native formatting throughout (alerts,
+  mermaid diagrams, collapsible sections, a FAQ), a `/env` dialog example,
+  and the delivery-surfaces table now covers remote headers and the `values`
+  RPC.
+
 ### Added
 
 - Remote MCP servers get their declared `headers` filled from the store: an

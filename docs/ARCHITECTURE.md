@@ -18,11 +18,15 @@ effect and receive their dependencies injected.
 
 Dependencies point one way:
 
-```
-tui/gui clients ──RPC──> server part (index) ──> loadEnvFiles ──> pure core
-                                |
-                        injected adapters
-                 (baseEnv, readFile, runCommand)
+```mermaid
+flowchart LR
+    TUI["TUI part (tui.ts)"] --RPC--> SRV["Server part (index.ts)"]
+    GUI["GUI part (gui/)"] --RpcAsync--> SRV
+    EXT["Other plugins"] --"RPC values"--> SRV
+    SRV --> CORE["loadEnvFiles"]
+    CORE --> PURE["Pure core (src/core/): parse · policy · load"]
+    SRV -.->|injected adapters| ADP["baseEnv · readFile · runCommand · exists"]
+    ADP --> CORE
 ```
 
 ## Delivery model (verified by spike)
