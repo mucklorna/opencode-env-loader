@@ -77,6 +77,10 @@ the TUI (`/env`) or OpenCode Desktop (the Env Loader panel) manually.
 - When a commit was written with OpenCode, credit it as a co-author: append
   `Co-authored-by: OpenCode <noreply@opencode.ai>` as the last trailer of
   the commit message.
+- Commit messages: a Conventional Commits subject under ~72 characters, plus
+  a body for anything non-obvious — what changed and why, as short bullets
+  when there is more than one change. `chore(release)` commits are exempt
+  (the body lives in CHANGELOG.md).
 - Update `README.md`, `docs/ARCHITECTURE.md`, and `CHANGELOG.md` when
   behavior, options, or structure change.
 - Run `bun test` (or `bun run test:coverage` — the run fails below the 99%
