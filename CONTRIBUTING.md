@@ -75,9 +75,8 @@ Release PRs are maintained by
 [release-please](https://github.com/googleapis/release-please-action): a
 `chore` release PR keeps `package.json` and `CHANGELOG.md` in sync with
 Conventional Commits — `feat` bumps the minor version, `fix` the patch.
-Merge the release PR, then tag the merge commit
-(`git tag v1.1.0 && git push origin v1.1.0`) — the publish workflow signs
-and publishes from the tag.
+Merging the release PR is the whole release: the workflow creates the tag and
+GitHub release, then publishes and signs the npm tarball automatically.
 
 ## Guidelines
 

@@ -11,8 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Release automation via release-please: a release PR keeps `package.json`
   and `CHANGELOG.md` in sync with Conventional Commits (feat → minor, fix →
-  patch). Merging it and tagging the merge commit hands off to the publish
-  pipeline unchanged.
+  patch). Merging it is the whole release — the workflow creates the tag and
+  GitHub release, dispatches the publish pipeline on the tag ref (tag-pinned
+  cosign identity), and npm publishing keeps its trusted-publishing gate.
 
 ## [1.0.7] - 2026-12-23
 
