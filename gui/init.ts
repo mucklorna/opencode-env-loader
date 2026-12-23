@@ -34,8 +34,11 @@ export default plugin.defineWindow((ctx) => {
     task.spawn(async () => {
       const result = await Server.RpcAsync("env-loader", "status", {});
       if (state.attempt !== attempt) return;
-      state = result.ok
-        ? { tag: "ready", attempt, status: result.json as EnvStatusView, error: "" }
+      // The HTTP body wraps the payload in an `output` key; RpcAsync returns
+      // the raw body, so unwrap it here (the TUI's client.rpc does it itself).
+      const json = (result.json as { output?: unknown } | undefined)?.output;
+      state = result.ok && json
+        ? { tag: "ready", attempt, status: json as EnvStatusView, error: "" }
         : { tag: "error", attempt, status: null, error: result.error ?? "Request failed" };
       changed.Fire();
     });
