@@ -78,6 +78,14 @@ Conventional Commits — `feat` bumps the minor version, `fix` the patch.
 Merging the release PR is the whole release: the workflow creates the tag and
 GitHub release, then publishes and signs the npm tarball automatically.
 
+## Dependency updates
+
+Dependabot checks Bun and GitHub Actions dependencies weekly after a 7-day
+cooldown. Minor and patch Bun dev updates arrive in one `development-minor`
+PR and are armed for squash auto-merge once the required CI checks and signed
+commits pass. Dev majors arrive separately as `development-major` and need
+manual review; runtime dependency and GitHub Actions updates stay manual too.
+
 ## Guidelines
 
 - Keep `src/core/` free of OpenCode imports; the wiring layers own every

@@ -83,6 +83,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Dependabot automation: Bun dev updates are split into `development-minor`
+  (`minor`/`patch`) and `development-major` groups; the
+  `dependabot-auto-merge.yml` workflow arms squash auto-merge for
+  `development-minor` only, so required CI checks and signed commits still
+  gate the merge while majors, runtime dependencies, and GitHub Actions stay
+  manual.
 - CI/CD optimization: PR checks are merged into one `ci.yml` workflow
   (`test`, `typecheck`, `workflows`, `dependency-review`) with
   `cancel-in-progress` concurrency; duplicated typechecking was removed from

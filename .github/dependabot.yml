@@ -9,10 +9,15 @@ updates:
     cooldown:
       default-days: 7
     groups:
-      # One PR for everything that is only needed to develop the plugin;
-      # the single runtime dependency gets its own focused PR.
-      development-dependencies:
+      # Routine dev updates are auto-merged after CI passes; dev majors stay in
+      # a separate PR for manual review. The single runtime dependency is not
+      # grouped and gets its own focused PR.
+      development-minor:
         dependency-type: development
+        update-types: ["minor", "patch"]
+      development-major:
+        dependency-type: development
+        update-types: ["major"]
 
   - package-ecosystem: github-actions
     directory: /
