@@ -274,6 +274,7 @@ export function defineEnvLoader(deps: EnvLoaderDeps = {}) {
           await registration.events.emit("updated", status());
           return status();
         },
+        values: async () => ({ ...state.values }),
       });
 
       const requestProject = createProjectGate(

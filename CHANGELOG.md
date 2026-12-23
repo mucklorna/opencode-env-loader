@@ -9,10 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Other plugins and clients can read the applied key→value map from `.env`
+  through the new `values` RPC method; project keys follow the same approval
+  gate as delivery, and no agent-facing tool exposes the map.
 - `/env` and the Desktop panel group the applied variables by their origin:
   user file, extra files from options, or the approved project file.
 
 ### Changed
+
+- Architectural: the plugin's contract now carries values on purpose —
+  `values` joins the `env-loader` RPC, while `status`, `reload`, and
+  `updated` stay names-only. This reverses the previous "values never leave
+  the plugin" stance: the plugin is now the way other plugins read `.env`.
 
 - Architectural: the `env-loader` status contract maps every applied key to
   its origin through `sources` (`user` / `extra` / `project`).

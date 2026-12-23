@@ -29,8 +29,12 @@ that OpenCode starts on the user's behalf:
   `OPENCODE_CONFIG`, …) is best-effort defense-in-depth, not the security
   boundary. The boundary is project approval: an approved `.env` can still
   run `!command`, which is arbitrary code execution by design.
-- Diagnostics, the RPC contract, the TUI dialog, and the GUI panel name keys,
-  files, and line numbers — never values. A failed `!command` reports its
+- Diagnostics surfaces (`status`, `reload`, the `updated` event, the TUI
+  dialog, and the GUI panel) name keys, files, and line numbers — never
+  values. The dedicated `values` RPC method returns the applied key→value map
+  to other plugins and clients: it mirrors delivery (project keys appear only
+  after their file is approved), and env-loader registers no agent-facing
+  tool, so the model cannot read the map. A failed `!command` reports its
   exit code, signal, or error code; stderr is discarded so a failure cannot
   echo a secret.
 - Values are kept in the plugin instance's memory. `process.env` of the

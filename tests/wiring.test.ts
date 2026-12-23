@@ -334,6 +334,25 @@ describe("env-loader wiring", () => {
     }
   });
 
+  test("the values RPC exposes applied values once the project file is approved", async () => {
+    const { configDir, projectDir, cleanup } = tempWorkspace();
+    writeFileSync(join(configDir, ".env"), "USER_KEY=user-secret\n");
+    mkdirSync(join(projectDir, ".opencode"), { recursive: true });
+    writeFileSync(join(projectDir, ".opencode", ".env"), "PROJECT_KEY=project-secret\n");
+    const { ctx, state } = fakeCtx(projectDir, { project: "ask" });
+    const plugin = defineEnvLoader({ opencodeDir: configDir, baseEnv: {}, runCommand: noCommands });
+    const cleanupFn = await plugin.setup(ctx);
+    try {
+      expect(await state.rpcImpl.values({})).toEqual({ USER_KEY: "user-secret" });
+      state.queue.push({ type: "session.created", data: { sessionID: "ses_1" } });
+      await waitFor(() => state.emitted.length > 0);
+      expect(await state.rpcImpl.values({})).toEqual({ USER_KEY: "user-secret", PROJECT_KEY: "project-secret" });
+    } finally {
+      await cleanupFn();
+      cleanup();
+    }
+  });
+
   test("a rejected project read is declined and fails closed", async () => {
     const { configDir, projectDir, cleanup } = tempWorkspace();
     writeFileSync(join(configDir, ".env"), "USER_KEY=u\n");

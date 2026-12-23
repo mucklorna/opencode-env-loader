@@ -12,7 +12,7 @@ effect and receive their dependencies injected.
 |---|---|
 | `src/core.ts` | Pure dotenv parsing (`parseEnv`, `unwrapValue`, `expandValue`), policy (`DENIED_KEYS`, `envFilesFor`, `resolveOpenCodeDir`), and loading (`loadEnvFiles`) with injected `readFile`/`runCommand`/`baseEnv`. Returns values; touches no environment and no OpenCode API. |
 | `src/index.ts` | Server part. Loads files at setup, injects values into shells (`ctx.shell.hook("create.before")`), merges them into local MCP servers (`ctx.mcp.transform`), refreshes on `session.created`, requests project-file approval (`ctx.permission.assert`), registers the RPC, cleans up on unload. |
-| `src/rpc.ts` | The `env-loader` contract: `status`/`reload` methods and the `updated` event. Names only, never values. |
+| `src/rpc.ts` | The `env-loader` contract: `status`/`reload`/`values` methods and the `updated` event. Diagnostics stay names-only; `values` is the single value-carrying method, for other plugins and clients. |
 | `src/tui.ts` | TUI part: `/env` slash command with a status dialog; warning toasts for problems. |
 | `gui/plugin.toml`, `gui/init.ts` | GUI part (Desktop, contract 1.22): status panel and toggle command via `Server.RpcAsync`. |
 
@@ -100,12 +100,15 @@ unchanged. `project: "always" | "never"` exists for users who want no prompts.
 
 ### Diagnostics never contain values
 
-Problems, verbose summaries, RPC payloads, the TUI dialog, and the GUI panel
-carry keys, files, and line numbers only. Problem lines are capped at five
-with a count of the rest. `OPENCODE_ENV_LOADER_VERBOSE=1` (or the `verbose`
-option, or the variable set inside a dotenv file) turns on the routine
-summary. Console output from the plugin does not reach `opencode.log`; use
-the RPC `status` method for machine-readable diagnostics.
+Problems, verbose summaries, the `status` and `reload` RPC payloads, the
+`updated` event, the TUI dialog, and the GUI panel carry keys, files, and
+line numbers only. Problem lines are capped at five with a count of the rest.
+`OPENCODE_ENV_LOADER_VERBOSE=1` (or the `verbose` option, or the variable set
+inside a dotenv file) turns on the routine summary. Console output from the
+plugin does not reach `opencode.log`; use the RPC `status` method for
+machine-readable diagnostics. The one value-carrying surface is the `values`
+RPC method for other plugins and clients: it mirrors delivery (project keys
+only after approval), and no agent-facing tool exposes it.
 
 ### Deliberate non-goals
 

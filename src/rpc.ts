@@ -1,7 +1,9 @@
 /**
  * RPC contract of the env-loader plugin: names-only session status, a manual
- * reload, and an `updated` event so TUI, GUI and other clients can reflect
- * refreshes live. Values are never sent over the contract.
+ * reload, a `values` map for programmatic consumers (other plugins, clients),
+ * and an `updated` event so TUI, GUI and other clients can reflect refreshes
+ * live. Diagnostics payloads name keys only, never values; `values` is the one
+ * method that carries values, and only for keys that were actually applied.
  */
 import { Rpc } from "@opencode/plugin/rpc";
 
@@ -51,12 +53,18 @@ const statusSchema = {
 
 const emptyInput = { type: "object", additionalProperties: false } as const;
 
+const valuesSchema = {
+  type: "object",
+  additionalProperties: { type: "string" },
+} as const;
+
 /** RPC methods and events exposed by the server part. */
 export const EnvLoader = Rpc.define({
   id: "env-loader",
   methods: {
     status: { input: emptyInput, output: statusSchema },
     reload: { input: emptyInput, output: statusSchema },
+    values: { input: emptyInput, output: valuesSchema },
   },
   events: {
     updated: { schema: statusSchema },

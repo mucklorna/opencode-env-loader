@@ -6,7 +6,7 @@
 [![npm version](https://img.shields.io/npm/v/@mucklorna/opencode-env-loader)](https://www.npmjs.com/package/@mucklorna/opencode-env-loader)
 [![npm downloads](https://img.shields.io/npm/dw/@mucklorna/opencode-env-loader)](https://www.npmjs.com/package/@mucklorna/opencode-env-loader)
 [![OpenSSF Scorecard](https://api.scorecard.dev/badge/github.com/mucklorna/opencode-env-loader)](https://scorecard.dev/viewer/?uri=github.com%2Fmucklorna%2Fopencode-env-loader)
-[![Tests](https://img.shields.io/badge/tests-77%20passing-brightgreen)](tests)
+[![Tests](https://img.shields.io/badge/tests-78%20passing-brightgreen)](tests)
 [![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](bunfig.toml)
 [![Runtime: Bun >=1.4](https://img.shields.io/badge/runtime-Bun%20%3E%3D1.4-black?logo=bun&logoColor=white)](https://bun.sh)
 [![TypeScript: strict](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](package.json)
@@ -18,7 +18,8 @@ Load dotenv files into [OpenCode](https://opencode.ai) sessions. The values
 reach the shell tool (so CLIs such as `glab`, `gh`, and `terraform` see them)
 and local MCP servers, scoped to the plugin: they never touch your operating
 system's environment, are refreshed on every session start, and disappear
-when the plugin unloads.
+when the plugin unloads. Other plugins read the same values through the
+`env-loader` RPC.
 
 One plugin covers all OpenCode clients: the server part runs in the shared
 server used by the CLI, the TUI, and OpenCode Desktop; the TUI part adds the
@@ -172,11 +173,12 @@ inside a dotenv file — the flag is checked after applying.
 
 ## RPC and UI
 
-The server part registers the `env-loader` RPC: `status` and `reload`
-methods and an `updated` event. Payloads name keys only, never values, and
-every applied key carries its origin — `user` file, `extra` files from
-options, or the approved `project` file; `/env` and the Desktop panel group
-by it. Clients can call it over HTTP:
+The server part registers the `env-loader` RPC with three methods and an
+`updated` event. `status` and `reload` carry names-only diagnostics — key
+names, per-key origin (`user` / `extra` / `project`), files read, problems —
+and `/env` plus the Desktop panel group by origin. `values` returns the
+applied key→value map to other plugins and clients. Clients can call it over
+HTTP:
 
 ```sh
 opencode api post "/api/rpc/env-loader/status" --data '{"input":{}}'
@@ -187,6 +189,23 @@ opencode api post "/api/rpc/env-loader/status" --data '{"input":{}}'
 - **Desktop (experimental)**: the "Env Loader" panel lists applied and
   skipped keys, with a Refresh button; enable it in Settings → Extensions →
   Plugins.
+
+### Reading values from other plugins
+
+Import the contract and call `values` — from a server part through
+`ctx.rpc(EnvLoader)`, from a TUI part through `context.client.rpc(EnvLoader)`
+(see the [RPC docs](https://opencode.ai/docs/build/plugins/rpc)):
+
+```ts
+import { EnvLoader } from "@mucklorna/opencode-env-loader/rpc";
+
+const loader = ctx.rpc(EnvLoader);
+const values = await loader.values({});
+```
+
+The map mirrors delivery exactly: the real environment stays untouched, and
+project keys are absent until their file is approved. env-loader registers no
+agent-facing tool, so the model itself cannot pull the map.
 
 ## Safety
 
