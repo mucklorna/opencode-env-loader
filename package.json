@@ -1,6 +1,6 @@
 {
   "name": "@mucklorna/opencode-env-loader",
-  "version": "1.0.7",
+  "version": "1.1.0",
   "description": "Load dotenv files into OpenCode sessions. Variables reach the shell tool and local MCP servers, scoped to the plugin.",
   "type": "module",
   "license": "MIT",
