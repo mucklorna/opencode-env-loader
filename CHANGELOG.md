@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.6] - 2026-12-23
 
 ### Added
 
@@ -26,7 +26,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the plugin" stance: the plugin is now the way other plugins read `.env`.
 - Architectural: the `env-loader` status contract reports overrides through
   `overridden` — per key, the first origin and the final origin.
-
 - Architectural: the `env-loader` status contract maps every applied key to
   its origin through `sources` (`user` / `extra` / `project`).
 
