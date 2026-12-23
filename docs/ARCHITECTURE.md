@@ -74,13 +74,13 @@ The spike against OpenCode 2.6.7 established:
 
 ### Non-overwrite precedence
 
-Real environment > option files > project file > user file, applied in file
-order: a key already present in `baseEnv` is skipped (`existing`), a later
-file may override a key an earlier file set (the ownership check is
-uppercase-normalized to match Windows), denylisted names are skipped
-outright (`denied`). Delivery re-checks `event.env` case-insensitively so a
-value that appeared in the real environment between load and shell creation
-still wins.
+Real environment > project file > option `files` > user file: the loader
+reads `[user, ...extra, project]` in order and a later file may override a
+key an earlier one set (the ownership check is uppercase-normalized to match
+Windows). A key already present in `baseEnv` is skipped (`existing`);
+denylisted names are skipped outright (`denied`). Delivery re-checks
+`event.env` case-insensitively so a value that appeared in the real
+environment between load and shell creation still wins.
 
 ### Denylist as defense-in-depth
 

@@ -32,6 +32,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The documented precedence chain listed option `files` above the project
+  file; in fact the project file is read last and wins. README now also
+  shows a same-key example and the `Overridden` diagnostic.
 - Release notes are no longer clobbered by the generator's own stdout: the
   workflow calls the script directly instead of redirecting into the file the
   script writes.

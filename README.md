@@ -120,9 +120,23 @@ SECRET=!pass show x/y    # !command: run it and use stdout
 
 ## Precedence and lifecycle
 
-Real environment > option `files` > project file > user file. A value already
-present in the environment is never overwritten, which also protects `PATH`
-and `NODE_OPTIONS`; denylisted names are skipped outright.
+Real environment > project file > option `files` > user file. The loader
+reads the files in that order — user file first, project file last — and a
+later file may refine a key an earlier one set. A value already present in
+the environment is never overwritten, which also protects `PATH` and
+`NODE_OPTIONS`; denylisted names are skipped outright.
+
+```dotenv
+# ~/.config/opencode/.env (user file, read first)
+DEPLOY_HOST=https://global.example
+
+# <project>/.opencode/.env (project file, read last — wins)
+DEPLOY_HOST=https://project.example
+```
+
+The shell tool, local MCP servers, and the `values` RPC see
+`https://project.example`; `/env` groups the key under "Project file" and
+flags the replacement in `Overridden: DEPLOY_HOST (user → project)`.
 
 On every session start the loader re-reads the files and refreshes the values
 it owns, so edits and rotated secrets take effect on the next session (or via
