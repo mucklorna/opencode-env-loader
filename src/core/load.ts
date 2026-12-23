@@ -21,6 +21,8 @@ export interface LoadResult {
   readonly filesRead: number;
   /** For each applied key, the index of the last file that set it (later file wins). */
   readonly sources: Readonly<Record<string, number>>;
+  /** Keys a later file re-set, collapsed per key: the first origin and the final origin. */
+  readonly overridden: readonly { key: string; from: number; to: number }[];
 }
 
 /**
@@ -67,6 +69,9 @@ export function loadEnvFiles(files: readonly string[], options: LoadOptions = {}
   const skipped: { key: string; reason: "denied" | "existing" }[] = [];
   const problems: string[] = [];
   const sources: Record<string, number> = {};
+  const overridden: { key: string; from: number; to: number }[] = [];
+  const overriddenByKey = new Map<string, { key: string; from: number; to: number }>();
+  const sourcesUpper: Record<string, number> = {};
   let filesRead = 0;
   // Keys this loader set, so a later file may override them while a value that
   // came from the real environment stays put.
@@ -96,12 +101,23 @@ export function loadEnvFiles(files: readonly string[], options: LoadOptions = {}
       if (resolved.value === undefined) continue;
 
       values[entry.key] = resolved.value;
+      if (ownedKeys.has(normalizedKey)) {
+        const from = sources[entry.key] ?? sourcesUpper[normalizedKey] ?? index;
+        const recorded = overriddenByKey.get(normalizedKey);
+        if (recorded) recorded.to = index;
+        else {
+          const record = { key: entry.key, from, to: index };
+          overridden.push(record);
+          overriddenByKey.set(normalizedKey, record);
+        }
+      }
       ownedKeys.add(normalizedKey);
       sources[entry.key] = index;
+      sourcesUpper[normalizedKey] = index;
     }
   }
 
-  return { values, skipped, problems, filesRead, sources };
+  return { values, skipped, problems, filesRead, sources, overridden };
 }
 
 /**

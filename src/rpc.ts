@@ -17,6 +17,7 @@ export type Origin = "user" | "extra" | "project";
 export type EnvStatus = {
   readonly applied: readonly string[];
   readonly sources: Readonly<Record<string, Origin>>;
+  readonly overridden: readonly { key: string; from: Origin; to: Origin }[];
   readonly skipped: readonly { key: string; reason: "denied" | "existing" }[];
   readonly problems: readonly string[];
   readonly filesRead: number;
@@ -30,6 +31,19 @@ const statusSchema = {
     sources: {
       type: "object",
       additionalProperties: { type: "string", enum: ["user", "extra", "project"] },
+    },
+    overridden: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          key: { type: "string" },
+          from: { type: "string", enum: ["user", "extra", "project"] },
+          to: { type: "string", enum: ["user", "extra", "project"] },
+        },
+        required: ["key", "from", "to"],
+        additionalProperties: false,
+      },
     },
     skipped: {
       type: "array",
@@ -47,7 +61,7 @@ const statusSchema = {
     filesRead: { type: "number" },
     project: { type: "string", enum: ["approved", "declined", "pending", "missing", "disabled"] },
   },
-  required: ["applied", "sources", "skipped", "problems", "filesRead", "project"],
+  required: ["applied", "sources", "overridden", "skipped", "problems", "filesRead", "project"],
   additionalProperties: false,
 } as const;
 

@@ -8,6 +8,7 @@ import ui from "@opencode/ui";
 interface EnvStatusView {
   applied: string[];
   sources?: Record<string, string>;
+  overridden?: { key: string; from: string; to: string }[];
   skipped: { key: string; reason: string }[];
   problems: string[];
   filesRead: number;
@@ -73,6 +74,16 @@ export default plugin.defineWindow((ctx) => {
         }
         if (status.applied.length === 0) {
           rows.push(ui.text("—", { color: "text-weak" }));
+        }
+        if (status.overridden?.length) {
+          rows.push(
+            ui.text(
+              `Overridden: ${status.overridden
+                .map((entry) => `${entry.key} (${entry.from} → ${entry.to})`)
+                .join(", ")}`,
+              { color: "text-weak" },
+            ),
+          );
         }
         rows.push(ui.text(`Files read: ${status.filesRead}`, { color: "text-weak" }));
         if (status.skipped.length > 0) {

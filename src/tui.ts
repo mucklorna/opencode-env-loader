@@ -78,6 +78,13 @@ export default Plugin.define({
                 if (keys.length > 0) lines.push(`${label} (${keys.length}): ${keys.join(", ")}`);
               }
               if (lines.length === 1) lines.push("Applied: none");
+              if (status.overridden.length > 0) {
+                lines.push(
+                  `Overridden: ${status.overridden
+                    .map((entry) => `${entry.key} (${entry.from} → ${entry.to})`)
+                    .join(", ")}`,
+                );
+              }
               lines.push(`Files read: ${status.filesRead}`);
               if (status.skipped.length > 0) {
                 lines.push(

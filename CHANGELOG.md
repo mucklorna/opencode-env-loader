@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `/env` and the Desktop panel flag keys whose value a later file overrode:
+  `Overridden: KEY (user → project)` — so a global value silently replaced by
+  the project file is visible.
 - Other plugins and clients can read the applied key→value map from `.env`
   through the new `values` RPC method; project keys follow the same approval
   gate as delivery, and no agent-facing tool exposes the map.
@@ -21,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `values` joins the `env-loader` RPC, while `status`, `reload`, and
   `updated` stay names-only. This reverses the previous "values never leave
   the plugin" stance: the plugin is now the way other plugins read `.env`.
+- Architectural: the `env-loader` status contract reports overrides through
+  `overridden` — per key, the first origin and the final origin.
 
 - Architectural: the `env-loader` status contract maps every applied key to
   its origin through `sources` (`user` / `extra` / `project`).

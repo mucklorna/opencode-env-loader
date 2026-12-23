@@ -239,6 +239,11 @@ export function defineEnvLoader(deps: EnvLoaderDeps = {}) {
             state.originLabels[index] ?? "extra",
           ]),
         ),
+        overridden: (state.lastResult?.overridden ?? []).map((entry) => ({
+          key: entry.key,
+          from: state.originLabels[entry.from] ?? "extra",
+          to: state.originLabels[entry.to] ?? "extra",
+        })),
         skipped: state.lastResult?.skipped ?? [],
         problems: state.lastResult?.problems ?? [],
         filesRead: state.lastResult?.filesRead ?? 0,

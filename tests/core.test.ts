@@ -480,7 +480,14 @@ describe("loadEnvFiles", () => {
       readFile: () => undefined,
       runCommand: noCommands,
     });
-    expect(result).toEqual({ values: {}, skipped: [], problems: [], filesRead: 0, sources: {} });
+    expect(result).toEqual({
+      values: {},
+      skipped: [],
+      problems: [],
+      filesRead: 0,
+      sources: {},
+      overridden: [],
+    });
   });
 
   test("sources names the file index that provided each applied key", () => {
@@ -491,6 +498,16 @@ describe("loadEnvFiles", () => {
     });
     expect(result.sources).toEqual({ ONLY_A: 0, SHARED: 1, ONLY_B: 1 });
     expect(result.values).toEqual({ ONLY_A: "1", SHARED: "b", ONLY_B: "2" });
+  });
+
+  test("overridden reports a key that a later file re-set, from first to final origin", () => {
+    const result = loadEnvFiles(["a.env", "b.env", "c.env"], {
+      baseEnv: {},
+      readFile: (path) => (path === "a.env" ? "SHARED=a\n" : path === "b.env" ? "SHARED=b\n" : "SHARED=c\n"),
+      runCommand: noCommands,
+    });
+    expect(result.overridden).toEqual([{ key: "SHARED", from: 0, to: 2 }]);
+    expect(result.values).toEqual({ SHARED: "c" });
   });
 
   test("filesRead counts only files that existed", () => {
@@ -581,6 +598,8 @@ describe("formatReport", () => {
         skipped: [],
         problems: ["/u/.env: line 1: X references unset M"],
         filesRead: 1,
+        sources: {},
+        overridden: [],
       }),
     ).toEqual([{ level: "warning", message: "env-loader: /u/.env: line 1: X references unset M" }]);
   });
@@ -596,6 +615,8 @@ describe("formatReport", () => {
           ],
           problems: [],
           filesRead: 1,
+          sources: {},
+          overridden: [],
         },
         true,
       ),
@@ -606,7 +627,7 @@ describe("formatReport", () => {
   });
 
   test("nothing is shown when there are no problems and verbose is off", () => {
-    expect(formatReport({ values: { A: "1" }, skipped: [], problems: [], filesRead: 1 })).toEqual([]);
+    expect(formatReport({ values: { A: "1" }, skipped: [], problems: [], filesRead: 1, sources: {}, overridden: [] })).toEqual([]);
   });
 
   test("a long problem list is truncated with a count of the rest", () => {
@@ -616,6 +637,8 @@ describe("formatReport", () => {
         skipped: [],
         problems: ["p1", "p2", "p3", "p4", "p5", "p6", "p7"],
         filesRead: 1,
+        sources: {},
+        overridden: [],
       }),
     ).toEqual([{ level: "warning", message: "env-loader: p1; p2; p3; p4; p5; ... and 2 more" }]);
   });

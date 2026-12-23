@@ -353,6 +353,26 @@ describe("env-loader wiring", () => {
     }
   });
 
+  test("the status reports keys overridden by a later file", async () => {
+    const { configDir, projectDir, cleanup } = tempWorkspace();
+    writeFileSync(join(configDir, ".env"), "SHARED=from-user\n");
+    mkdirSync(join(projectDir, ".opencode"), { recursive: true });
+    writeFileSync(join(projectDir, ".opencode", ".env"), "SHARED=from-project\n");
+    const { ctx, state } = fakeCtx(projectDir, { project: "ask" });
+    const plugin = defineEnvLoader({ opencodeDir: configDir, baseEnv: {}, runCommand: noCommands });
+    const cleanupFn = await plugin.setup(ctx);
+    try {
+      state.queue.push({ type: "session.created", data: { sessionID: "ses_1" } });
+      await waitFor(() => state.emitted.length > 0);
+      expect(state.emitted.at(-1)).toMatchObject({
+        overridden: [{ key: "SHARED", from: "user", to: "project" }],
+      });
+    } finally {
+      await cleanupFn();
+      cleanup();
+    }
+  });
+
   test("a rejected project read is declined and fails closed", async () => {
     const { configDir, projectDir, cleanup } = tempWorkspace();
     writeFileSync(join(configDir, ".env"), "USER_KEY=u\n");
