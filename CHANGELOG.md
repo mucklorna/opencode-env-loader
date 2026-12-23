@@ -44,7 +44,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that introduce vulnerable dependencies.
 - GitHub build provenance for the release tarball via `actions/attest` in
   `publish.yml`, alongside the cosign signature bundle.
-- Immutable releases are enabled on the repository.
 - The Desktop "Env Loader" panel refreshes live: it subscribes to the
   server's `rpc.env-loader.updated` event instead of relying on the Refresh
   button alone.
@@ -67,8 +66,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Repository hardening: branch protection now requires code-owner review and
   dismisses stale approvals; Actions are restricted to selected SHA-pinned
   actions; web commit signoff is required; the `npm-publish` environment
-  gates the publish job; immutable releases are enabled; `CITATION.cff` was
-  added and `CONTRIBUTING.md` documents the signoff rule.
+  gates the publish job; immutable releases stay disabled because
+  release-please publishes a release before the publish workflow uploads its
+  assets; `CITATION.cff` was added and `CONTRIBUTING.md` documents the signoff
+  rule.
 
 ### Removed
 
