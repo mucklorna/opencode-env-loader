@@ -14,7 +14,7 @@ effect and receive their dependencies injected.
 | `src/index.ts` | Server part. Loads files at setup, injects values into shells (`ctx.shell.hook("create.before")`), merges them into local MCP servers' `environment` and fills declared remote headers (`ctx.mcp.transform`), refreshes on `session.created`, requests project-file approval (`ctx.permission.assert`), registers the RPC, cleans up on unload. |
 | `src/rpc.ts` | The `env-loader` contract: `status`/`reload`/`values` methods and the `updated` event. Diagnostics stay names-only; `values` is the single value-carrying method, for other plugins and clients. |
 | `src/tui.ts` | TUI part: `/env` slash command with a status dialog; warning toasts for problems. |
-| `gui/plugin.toml`, `gui/init.ts` | GUI part (Desktop, contract 1.22): status panel and toggle command via `Server.RpcAsync`. |
+| `gui/plugin.toml`, `gui/init.ts` | GUI part (Desktop, contract 1.22): status panel; the toggle command doubles as the `/env` slash command in the desktop composer, served over `Server.RpcAsync`. |
 
 Dependencies point one way:
 
@@ -141,6 +141,9 @@ intentional simplifications; see README limitations.
   precedence, project approval modes including the timeout, refresh, the
   reload RPC, logging, names-only status, cleanup) against real temporary
   files.
+- `tests/gui.test.ts` and `tests/release-config.test.ts` pin structural
+  contracts the runtime cannot reach in Bun: the GUI command spec and the
+  release-please configuration.
 - `bun run test:coverage` reports 100% functions and lines over `src/` (test
   files are excluded via `bunfig.toml`, which also fails the run below a 99%
   threshold so new branches must come with tests).

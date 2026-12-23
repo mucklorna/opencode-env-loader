@@ -6,7 +6,7 @@
 [![npm version](https://img.shields.io/npm/v/@mucklorna/opencode-env-loader)](https://www.npmjs.com/package/@mucklorna/opencode-env-loader)
 [![npm downloads](https://img.shields.io/npm/dw/@mucklorna/opencode-env-loader)](https://www.npmjs.com/package/@mucklorna/opencode-env-loader)
 [![OpenSSF Scorecard](https://api.scorecard.dev/badge/github.com/mucklorna/opencode-env-loader)](https://scorecard.dev/viewer/?uri=github.com%2Fmucklorna%2Fopencode-env-loader)
-[![Tests](https://img.shields.io/badge/tests-85%20passing-brightgreen)](tests)
+[![Tests](https://img.shields.io/badge/tests-90%20passing-brightgreen)](tests)
 [![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](bunfig.toml)
 [![Runtime: Bun >=1.4](https://img.shields.io/badge/runtime-Bun%20%3E%3D1.4-black?logo=bun&logoColor=white)](https://bun.sh)
 [![TypeScript: strict](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](package.json)
@@ -453,12 +453,16 @@ npm run typecheck:gui
 | `src/index.ts` | Server part: delivery hooks, MCP transform, session refresh, project approval |
 | `src/rpc.ts` | The `env-loader` RPC contract |
 | `src/tui.ts` | TUI part: `/env` command and warning toasts |
-| `gui/` | GUI part (OpenCode Desktop) |
+| `gui/` | GUI part (OpenCode Desktop): `/env` toggles the "Env Loader" panel |
 | `plugin/` | Generated local deployment (`npm run build:local`), not committed |
 
 - `tests/core.test.ts` covers the pure core with injected dependencies;
   `tests/wiring.test.ts` drives the server part with a fake plugin context
-  and temporary files, including the option validation.
+  and temporary files, including the option validation;
+  `tests/gui.test.ts` pins the GUI command spec (the `/env` slash form, the
+  required `user` field) textually, since the GUI half needs the desktop
+  host; `tests/release-config.test.ts` pins the release-please config
+  (root package registered, `v*` tag format, the `plugin.toml` extra-file).
 - Coverage is measured with `bun run test:coverage` at 100% functions and
   lines; `bunfig.toml` fails the run below 99% so new branches must come with
   tests.
