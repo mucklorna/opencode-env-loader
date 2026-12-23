@@ -8,6 +8,10 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (defaults to the dispatch ref)"
+        required: false
 
 permissions:
   contents: read
@@ -43,7 +47,7 @@ jobs:
         run: |
           node -e "const p=require('./package.json');const t=process.env.TAG.slice(1);if(p.version!==t){console.error('package.json '+p.version+' != tag '+process.env.TAG);process.exit(1)};console.log('publishing '+p.version)"
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ inputs.tag || github.ref_name }}
 
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
@@ -93,5 +97,5 @@ jobs:
             gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes-file release-notes.md --verify-tag
           fi
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ inputs.tag || github.ref_name }}
           GH_TOKEN: ${{ github.token }}
