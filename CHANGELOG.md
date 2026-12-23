@@ -10,21 +10,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Bug Fixes
 
-* unwrap the RPC output envelope in the desktop panel ([#7](https://github.com/mucklorna/opencode-env-loader/issues/7)) ([0ce4222](https://github.com/mucklorna/opencode-env-loader/commit/0ce422209b35b1d22d0e31c7155b177db29bb302f07bf8d67511f71851af9583))
+* unwrap the RPC output envelope in the desktop panel ([#7](https://github.com/mucklorna/opencode-env-loader/issues/7)) ([4130931](https://github.com/mucklorna/opencode-env-loader/commit/4130931aa66460f9295bf65a0ae921624bddf4ae84c000456c9cba5a4f8db834))
 
 ## [1.2.0](https://github.com/mucklorna/opencode-env-loader/compare/v1.1.0...v1.2.0) (2026-12-23)
 
 
 ### Features
 
-* /env in the desktop composer ([#4](https://github.com/mucklorna/opencode-env-loader/issues/4)) ([157c97a](https://github.com/mucklorna/opencode-env-loader/commit/157c97a5519d55f6afdbf25e94bb605703a28101ad351e413044da7177eac907))
+* /env in the desktop composer ([#4](https://github.com/mucklorna/opencode-env-loader/issues/4)) ([2ccad69](https://github.com/mucklorna/opencode-env-loader/commit/2ccad69632c04e63642b212b34dfd48b08820068f32f3f195959cf1e9be82704))
 
 ## [1.1.0](https://github.com/mucklorna/opencode-env-loader/compare/v1.0.7...v1.1.0) (2026-12-23)
 
 
 ### Features
 
-* report the user .env state in the status ([3aa8868](https://github.com/mucklorna/opencode-env-loader/commit/3aa88680677166977a29f10da99a25f1941b2c7ac2525820670209e81a9cbefd))
+* report the user .env state in the status ([48edf24](https://github.com/mucklorna/opencode-env-loader/commit/48edf245274dc3bab8fdfdaa5e91d2ae8f940eecca194985742522e211365b52))
 
 ## [Unreleased]
 
