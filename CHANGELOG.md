@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Release automation via release-please: a release PR keeps `package.json`
+  and `CHANGELOG.md` in sync with Conventional Commits (feat → minor, fix →
+  patch). Merging it and tagging the merge commit hands off to the publish
+  pipeline unchanged.
+
 ## [1.0.7] - 2026-12-23
 
 ### Added

@@ -1,0 +1,28 @@
+name: Release please
+
+# Maintains a release PR from Conventional Commits: the PR keeps package.json
+# and CHANGELOG.md in sync, and the version follows semver from the commit
+# types (feat -> minor, fix/docs/chore -> patch). When the PR merges, tag the
+# merge commit (git tag v1.1.0 && git push origin v1.1.0) and the Publish
+# workflow takes over - npm publish, cosign signing, the GitHub release with
+# artifacts. GITHUB_TOKEN-created tags do not fire the publish workflow, so
+# the tag stays manual by design; a user PAT for full automation is an
+# option if that ever gets tedious.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        with:
+          release-type: node
+          skip-github-release: true

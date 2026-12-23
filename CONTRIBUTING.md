@@ -69,6 +69,16 @@ opencode api post "/api/rpc/env-loader/status" --data '{"input":{}}'
 TUI and GUI parts cannot be exercised from a headless session; check them in
 the TUI (`/env`) or OpenCode Desktop (the Env Loader panel) manually.
 
+## Releases
+
+Release PRs are maintained by
+[release-please](https://github.com/googleapis/release-please-action): a
+`chore` release PR keeps `package.json` and `CHANGELOG.md` in sync with
+Conventional Commits — `feat` bumps the minor version, `fix` the patch.
+Merge the release PR, then tag the merge commit
+(`git tag v1.1.0 && git push origin v1.1.0`) — the publish workflow signs
+and publishes from the tag.
+
 ## Guidelines
 
 - Keep `src/core/` free of OpenCode imports; the wiring layers own every
