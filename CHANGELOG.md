@@ -86,10 +86,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI/CD optimization: PR checks are merged into one `ci.yml` workflow
   (`test`, `typecheck`, `workflows`, `dependency-review`) with
   `cancel-in-progress` concurrency; duplicated typechecking was removed from
-  the OS matrix; Bun dependencies are cached and Bun is pinned to 1.4.5 with
-  `--frozen-lockfile`; lightweight jobs use `ubuntu-slim` and all jobs have
-  timeouts; `publish.yml` publishes the packed tarball directly and drops the
-  redundant `npm pack --dry-run`.
+  the OS matrix; Bun dependencies are cached and Bun is pinned to 1.4.5 via
+  `packageManager` / `bun-version-file` with `--frozen-lockfile`; coverage is
+  measured only on Linux; `dependency-review` and `release-please` use
+  `ubuntu-slim`; all jobs have timeouts; `publish.yml` publishes the packed
+  tarball directly, drops the redundant `npm pack --dry-run` and duplicate
+  typechecks, and serializes publishes per tag; Dependabot groups all
+  `github-actions` updates into one PR.
 - Architectural: the status types (`EnvStatus`, `Origin`, `ProjectState`,
   `UserState`) moved to the pure `src/types.ts`; `src/rpc.ts` re-exports them,
   and the GUI half imports them instead of redeclaring a local view.
