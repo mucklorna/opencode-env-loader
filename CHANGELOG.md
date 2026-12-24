@@ -104,10 +104,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and the GUI half imports them instead of redeclaring a local view.
 - Architectural: the `session.created` watcher no longer awaits
   `ctx.event.subscribe` and guards each refresh separately from the stream.
+- Publish workflow no longer uses the `npm-publish` deployment environment;
+  the same tag-only gate is enforced by a job condition on `github.ref`, so
+  the Deployments page is no longer populated by releases.
 - Repository hardening: branch protection now requires code-owner review and
   dismisses stale approvals; Actions are restricted to selected SHA-pinned
-  actions; web commit signoff is required; the `npm-publish` environment
-  gates the publish job; immutable releases stay disabled because
+  actions; web commit signoff is required; immutable releases stay disabled because
   release-please publishes a release before the publish workflow uploads its
   assets; `CITATION.cff` was added and `CONTRIBUTING.md` documents the signoff
   rule.

@@ -20,3 +20,15 @@ test("toml extra-file keeps gui/plugin.toml in sync", () => {
     jsonpath: "$.version",
   });
 });
+
+const publishWorkflow = readFileSync(new URL("../.github/workflows/publish.yml", import.meta.url), "utf8");
+
+test("publish workflow does not use a deployment environment", () => {
+  expect(publishWorkflow).not.toMatch(/^\s*environment:/m);
+});
+
+test("publish workflow only runs from v* tag refs", () => {
+  expect(publishWorkflow).toMatch(
+    /^\s*if:\s*github\.ref_type == 'tag' && startsWith\(github\.ref, 'refs\/tags\/v'\)\s*$/m,
+  );
+});
