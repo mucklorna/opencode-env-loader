@@ -10,12 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Features
 
-* /env in the desktop composer ([#4](https://github.com/mucklorna/opencode-env-loader/issues/4)) ([2ccad69](https://github.com/mucklorna/opencode-env-loader/commit/2ccad69632c04e63642b212b34dfd48b08820068f32f3f195959cf1e9be82704))
+* /env in the desktop composer (#4) ([2ccad69](https://github.com/mucklorna/opencode-env-loader/commit/2ccad69632c04e63642b212b34dfd48b08820068f32f3f195959cf1e9be82704))
 * expose applied .env values to other plugins over rpc ([a2b33d4](https://github.com/mucklorna/opencode-env-loader/commit/a2b33d42d9fb30d1aed6b6821b12f2a763e9b5d13e5716ad7f9f3cef400087a1))
 * fill declared remote mcp headers from the store ([3e7e635](https://github.com/mucklorna/opencode-env-loader/commit/3e7e63501f2df69427da906e9ced7fdc4566a3c1c7463ea365d5dd644b754bf7))
 * group /env variables by their origin file ([8628d1c](https://github.com/mucklorna/opencode-env-loader/commit/8628d1c80663a7a34f0aa3e8350c5d987b27e313ce70dfdd39b3e8f53c3a70cd))
 * initial release of the opencode-env-loader plugin ([76beed5](https://github.com/mucklorna/opencode-env-loader/commit/76beed5ed6d02fc2868691422814cd1a2782842ef70fba566e4ffd6d6b6283b0))
-* release hardened env-loader 1.3.0 ([#13](https://github.com/mucklorna/opencode-env-loader/issues/13)) ([0e8fb29](https://github.com/mucklorna/opencode-env-loader/commit/0e8fb2976089150b5c3657aa34d87c3a1ade7e826aea9af44e86871ec9d0d544))
+* release hardened env-loader 1.3.0 (#13) ([0e8fb29](https://github.com/mucklorna/opencode-env-loader/commit/0e8fb2976089150b5c3657aa34d87c3a1ade7e826aea9af44e86871ec9d0d544))
 * report the user .env state in the status ([48edf24](https://github.com/mucklorna/opencode-env-loader/commit/48edf245274dc3bab8fdfdaa5e91d2ae8f940eecca194985742522e211365b52))
 * surface keys overridden by a later file ([e22a420](https://github.com/mucklorna/opencode-env-loader/commit/e22a42029a5aa1b237ec302c6fa6cb936391b5073a68358ce468f24acfaf8abf))
 
@@ -24,33 +24,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * correct the setup-node commit sha ([6457e06](https://github.com/mucklorna/opencode-env-loader/commit/6457e061d14f627ef38c4d01997a4f50e29330461395bf32501c29b894175567))
 * dependabot bun ecosystem and a platform-agnostic !command failure assertion ([a24f948](https://github.com/mucklorna/opencode-env-loader/commit/a24f9487de0ad86ab801cf2066099834eaa3290dbec4f308391c033a735f1da3))
-* keep release uploads working after immutable-release incident ([#15](https://github.com/mucklorna/opencode-env-loader/issues/15)) ([86ae2db](https://github.com/mucklorna/opencode-env-loader/commit/86ae2dbd174620906d18e8b5d8a1a6935212e76c3ae7e8a54c9c25afe8c525ae))
+* keep release uploads working after immutable-release incident (#15) ([86ae2db](https://github.com/mucklorna/opencode-env-loader/commit/86ae2dbd174620906d18e8b5d8a1a6935212e76c3ae7e8a54c9c25afe8c525ae))
 * never prompt for a missing project .env ([e182994](https://github.com/mucklorna/opencode-env-loader/commit/e1829948e79c239e36ffca0784d6c2c05d4ca62a6a76c9fda3067ca5eb2ea17b))
 * override vulnerable transitive dependencies ([423b65a](https://github.com/mucklorna/opencode-env-loader/commit/423b65a93bbacfb39b7a4eb63e4c2d01579816c49179de463892cadda5c0959a))
 * render rpc failure objects in the tui status dialog ([ede585d](https://github.com/mucklorna/opencode-env-loader/commit/ede585d6cce05c7c349735bd6cb6ac071472c565631dd7b73a052587c792349d))
-* supersede the yanked 1.3.0 release ([#17](https://github.com/mucklorna/opencode-env-loader/issues/17)) ([781f802](https://github.com/mucklorna/opencode-env-loader/commit/781f802264bf91526a6f9808e049ea41d3d02dfd5905d21caf3b3d8055d28163))
-* unwrap the RPC output envelope in the desktop panel ([#7](https://github.com/mucklorna/opencode-env-loader/issues/7)) ([4130931](https://github.com/mucklorna/opencode-env-loader/commit/4130931aa66460f9295bf65a0ae921624bddf4ae84c000456c9cba5a4f8db834))
+* supersede the yanked 1.3.0 release (#17) ([781f802](https://github.com/mucklorna/opencode-env-loader/commit/781f802264bf91526a6f9808e049ea41d3d02dfd5905d21caf3b3d8055d28163))
+* unwrap the RPC output envelope in the desktop panel (#7) ([4130931](https://github.com/mucklorna/opencode-env-loader/commit/4130931aa66460f9295bf65a0ae921624bddf4ae84c000456c9cba5a4f8db834))
 
 ## [1.3.0](https://github.com/mucklorna/opencode-env-loader/compare/v1.2.1...v1.3.0) (2026-12-23)
 
 
 ### Features
 
-* release hardened env-loader 1.3.0 ([#13](https://github.com/mucklorna/opencode-env-loader/issues/13)) ([0e8fb29](https://github.com/mucklorna/opencode-env-loader/commit/0e8fb2976089150b5c3657aa34d87c3a1ade7e826aea9af44e86871ec9d0d544))
+* release hardened env-loader 1.3.0 (#13) ([0e8fb29](https://github.com/mucklorna/opencode-env-loader/commit/0e8fb2976089150b5c3657aa34d87c3a1ade7e826aea9af44e86871ec9d0d544))
 
 ## [1.2.1](https://github.com/mucklorna/opencode-env-loader/compare/v1.2.0...v1.2.1) (2026-12-23)
 
 
 ### Bug Fixes
 
-* unwrap the RPC output envelope in the desktop panel ([#7](https://github.com/mucklorna/opencode-env-loader/issues/7)) ([4130931](https://github.com/mucklorna/opencode-env-loader/commit/4130931aa66460f9295bf65a0ae921624bddf4ae84c000456c9cba5a4f8db834))
+* unwrap the RPC output envelope in the desktop panel (#7) ([4130931](https://github.com/mucklorna/opencode-env-loader/commit/4130931aa66460f9295bf65a0ae921624bddf4ae84c000456c9cba5a4f8db834))
 
 ## [1.2.0](https://github.com/mucklorna/opencode-env-loader/compare/v1.1.0...v1.2.0) (2026-12-23)
 
 
 ### Features
 
-* /env in the desktop composer ([#4](https://github.com/mucklorna/opencode-env-loader/issues/4)) ([2ccad69](https://github.com/mucklorna/opencode-env-loader/commit/2ccad69632c04e63642b212b34dfd48b08820068f32f3f195959cf1e9be82704))
+* /env in the desktop composer (#4) ([2ccad69](https://github.com/mucklorna/opencode-env-loader/commit/2ccad69632c04e63642b212b34dfd48b08820068f32f3f195959cf1e9be82704))
 
 ## [1.1.0](https://github.com/mucklorna/opencode-env-loader/compare/v1.0.7...v1.1.0) (2026-12-23)
 
@@ -132,6 +132,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- Historical PR/issue links to the pre-recreate repository were converted to
+  plain numbers (`#N`); commit and compare links remain valid. The v1.2.0,
+  v1.2.1, and v1.3.1 release notes were updated to match.
 - README test badge reflects the current suite; `.superpowers/` is ignored.
 - `/env` works in the OpenCode Desktop composer: it toggles the Env Loader
   panel (`mod+alt+e` still works). The terminal TUI keeps its `/env` status
