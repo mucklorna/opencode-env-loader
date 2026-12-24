@@ -84,7 +84,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - CI: the `workflows` job (zizmor + actionlint) now runs on `ubuntu-slim`,
-  and `ci.yml` accepts `workflow_dispatch` for manual reruns.
+  and `ci.yml` accepts `workflow_dispatch` for manual reruns; concurrency
+  groups now include the event name, and only PR runs cancel in progress, so
+  a manual dispatch no longer cancels a `main` push run.
 - Dependabot automation: Bun dev updates are split into `development-minor`
   (`minor`/`patch`) and `development-major` groups; the
   `dependabot-auto-merge.yml` workflow arms squash auto-merge for

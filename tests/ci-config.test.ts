@@ -11,3 +11,8 @@ test("workflows job runs on the slim runner", () => {
 test("ci workflow can be dispatched manually", () => {
   expect(ci).toMatch(/^  workflow_dispatch:\s*$/m);
 });
+
+test("manual dispatch does not cancel a main push CI run", () => {
+  expect(ci).toContain("group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}");
+  expect(ci).toContain("cancel-in-progress: ${{ github.event_name == 'pull_request' }}");
+});
