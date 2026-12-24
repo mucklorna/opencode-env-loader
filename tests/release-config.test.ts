@@ -32,3 +32,9 @@ test("publish workflow only runs from v* tag refs", () => {
     /^\s*if:\s*github\.ref_type == 'tag' && startsWith\(github\.ref, 'refs\/tags\/v'\)\s*$/m,
   );
 });
+
+const changelog = readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8");
+
+test("changelog has no dead issue or pull request links after the repository recreate", () => {
+  expect(changelog).not.toMatch(/github\.com\/mucklorna\/opencode-env-loader\/(?:issues|pull)\/\d+/);
+});
