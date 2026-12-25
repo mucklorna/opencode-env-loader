@@ -30,6 +30,15 @@ the values to the places that actually need them.
 - **Permission-gated project files** — `<project>/.opencode/.env` loads only
   after the session's own permission rules approve it
 
+> [!IMPORTANT]
+> **Not for provider credentials in `opencode.json`.** A `{env:VAR}`
+> placeholder there is resolved by OpenCode while parsing the config, before
+> plugins load, from the real server environment — so values from `.env` do
+> not reach it. Store provider keys in the OpenCode credential store (`/connect`
+> or `opencode auth login`), in the service environment
+> (`opencode service set env ...`), or point the config at a file with
+> `{file:...}`. See [FAQ](#faq).
+
 > [!NOTE]
 > Using the [pi](https://pi.dev) coding agent too? The same extension exists
 > for it as [`pi-env-loader`](https://github.com/mucklorna/pi-env-loader)
@@ -245,7 +254,7 @@ location rebuild), everything it kept is dropped.
 | Local MCP servers | `mcp.transform`: keys absent from the server's `environment` are added; explicit config wins |
 | Remote MCP servers | `mcp.transform`: header entries the config declares **empty** are filled from the store; headers are never added, so a remote endpoint receives only the keys its config explicitly declares |
 | `!command` values | run with the real environment plus the values applied so far |
-| Provider auth (`{env:VAR}` in config) | not covered — OpenCode resolves config variables before plugins load; use `{file:...}` for secrets there |
+| Provider auth (`{env:VAR}` in config) | **not covered** — OpenCode resolves config variables before plugins load, from the real server environment; use `/connect`, `opencode service set env`, or `{file:...}` for provider keys |
 | LSP / formatters | not covered |
 
 > [!NOTE]
@@ -395,6 +404,9 @@ agent-facing tool, so the model itself cannot pull the map.
 - Console output of the server part does not reach `opencode.log`; use the
   `status` RPC for diagnostics.
 - The GUI part targets the experimental Desktop contract `1.22`.
+- Provider credentials in `opencode.json` (`{env:VAR}` in `apiKey`, headers,
+  or a base URL) are not filled from `.env`; only the shell tool, MCP servers,
+  `!command` values, and the `values` RPC receive the dotenv values.
 
 ## FAQ
 
@@ -415,6 +427,31 @@ load — from the real environment, and env-loader never writes that
 environment. Since v1.0.7, declare the header with an empty value (or leave
 the `{env:...}` result as it is) and the transform fills it from the store.
 Literal header values are never overwritten.
+
+</details>
+
+<details>
+<summary>Why does my provider in <code>opencode.json</code> ignore the key from <code>.env</code>?</summary>
+
+`{env:VAR}` in the config is resolved by OpenCode **while parsing the config
+text**, before plugins load, from the real environment of the OpenCode server.
+env-loader never writes `process.env`, and the values it holds are only
+delivered to the shell tool, MCP servers, `!command` values, and the `values`
+RPC — so a provider that references `{env:ACME_API_KEY}` sees an empty
+string even when `ACME_API_KEY` is in `~/.config/opencode/.env`.
+
+Provider keys belong in one of the OpenCode-native places:
+
+- the credential store: `/connect` in the TUI, or
+  `opencode auth login <provider> --method key` (saved in the server's
+  SQLite database);
+- the server environment: `opencode service set env NAME value`, with
+  `{env:NAME}` left in the config;
+- a file via `{file:~/.config/opencode/provider.key}` in `apiKey`.
+
+The same rule applies to `{env:VAR}` in provider headers and `baseURL`.
+Only MCP server headers have the fill-from-store exception, because the MCP
+transform runs on the already-parsed config (see the previous question).
 
 </details>
 

@@ -129,10 +129,14 @@ only after approval), and no agent-facing tool exposes it.
 ### Deliberate non-goals
 
 Multiline values, escape sequences, inline `#` comments, `{env:VAR}`
-substitution for provider auth (OpenCode resolves config variables before
-plugins load — use `{file:...}` there), env for LSP/formatters, per-session
-shell scoping across locations, and asynchronous `!command` running are
-intentional simplifications; see README limitations.
+substitution for provider auth, env for LSP/formatters, per-session shell
+scoping across locations, and asynchronous `!command` running are intentional
+simplifications; see README limitations. Provider credentials in
+`opencode.json` (`apiKey`, headers, `baseURL`) never see the store: OpenCode
+substitutes `{env:...}` while parsing the config, before plugins load, so
+those keys must come from the credential store (`/connect`), the service
+environment (`opencode service set env`), or `{file:...}`. The store reaches
+only shells, MCP servers, `!command` values, and the `values` RPC.
 
 ## Testing strategy
 
