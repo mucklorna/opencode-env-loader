@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.2](https://github.com/mucklorna/opencode-env-loader/compare/v1.3.1...v1.3.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* publish the provider-credentials documentation fix (#5) ([f8f3da5](https://github.com/mucklorna/opencode-env-loader/commit/f8f3da5ac485f07d2df4727f531143f026921188a7338b4969b0ef35a651fe14))
+
 ## [1.3.1](https://github.com/mucklorna/opencode-env-loader/compare/v1.3.0...v1.3.1) (2026-12-23)
 
 
