@@ -75,7 +75,9 @@ jobs:
         run: |
           PKG=$(node -p "require('./package.json').name")
           TARBALL=$(ls dist/*.tgz)
-          if npm publish "$TARBALL" --access public; then
+          # npm reads a bare path as a GitHub shortcut (owner/repo), so a
+          # tarball must carry an explicit ./ prefix.
+          if npm publish "./$TARBALL" --access public; then
             :
           elif [ "$(npm view "$PKG@${TAG#v}" version 2>/dev/null)" = "${TAG#v}" ]; then
             echo "the version ${TAG#v} is already on npm; continuing with signing and the release"

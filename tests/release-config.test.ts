@@ -33,6 +33,10 @@ test("publish workflow only runs from v* tag refs", () => {
   );
 });
 
+test("publish workflow passes the tarball with an explicit ./ prefix", () => {
+  expect(publishWorkflow).toContain('npm publish "./$TARBALL" --access public');
+});
+
 const changelog = readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8");
 
 test("changelog has no dead issue or pull request links after the repository recreate", () => {
