@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Bug Fixes
 
-* **ci:** publish the release tarball by explicit ./ path ([#7](https://github.com/mucklorna/opencode-env-loader/issues/7)) ([d9411eb](https://github.com/mucklorna/opencode-env-loader/commit/d9411ebb1536135f3b3b94fb7a436fa3cdec6ad92adcaee5db671b5b5c9d2f1d))
+* **ci:** publish the release tarball by explicit ./ path (#7) ([d9411eb](https://github.com/mucklorna/opencode-env-loader/commit/d9411ebb1536135f3b3b94fb7a436fa3cdec6ad92adcaee5db671b5b5c9d2f1d))
 
 ## [1.3.2](https://github.com/mucklorna/opencode-env-loader/compare/v1.3.1...v1.3.2) (2026-12-25)
 
